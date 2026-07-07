@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Manrope:wght@200..800&display=swap');
+
+@theme {
+  --font-headline: "EB Garamond", "serif";
+  --font-display: "EB Garamond", "serif";
+  --font-body: "Manrope", "sans-serif";
+  --font-label: "Manrope", "sans-serif";
+
+  --color-primary: #c2652a;
+  --color-primary-container: #e08850;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #fbe8d8;
+  --color-primary-fixed: #fbe8d8;
+  --color-primary-fixed-dim: #f0a878;
+  --color-on-primary-fixed: #401a08;
+  --color-on-primary-fixed-variant: #8a4518;
+
+  --color-secondary: #78706a;
+  --color-secondary-container: #eae2da;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-container: #605850;
+  --color-secondary-fixed: #eae2da;
+  --color-secondary-fixed-dim: #cec6be;
+  --color-on-secondary-fixed: #2a2420;
+  --color-on-secondary-fixed-variant: #504840;
+
+  --color-tertiary: #8c3c3c;
+  --color-tertiary-container: #d47070;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #3a2020;
+  --color-tertiary-fixed: #fce0e0;
+  --color-tertiary-fixed-dim: #e8a0a0;
+  --color-on-tertiary-fixed: #2e1515;
+  --color-on-tertiary-fixed-variant: #6e3030;
+
+  --color-error: #c0392b;
+  --color-error-container: #fce4e0;
+  --color-on-error: #ffffff;
+  --color-on-error-container: #7a1a10;
+
+  --color-background: #faf5ee;
+  --color-on-background: #3a302a;
+
+  --color-surface: #faf5ee;
+  --color-on-surface: #3a302a;
+  --color-surface-variant: #ece6dc;
+  --color-on-surface-variant: #605850;
+  --color-surface-dim: #dcd6cc;
+  --color-surface-bright: #faf5ee;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f6f0e8;
+  --color-surface-container: #f2ece4;
+  --color-surface-container-high: #ece6dc;
+  --color-surface-container-highest: #e6e0d6;
+
+  --color-outline: #9a9088;
+  --color-outline-variant: #d8d0c8;
+  --color-inverse-surface: #3a302a;
+  --color-inverse-on-surface: #faf5ee;
+  --color-inverse-primary: #f0a878;
+  --color-surface-tint: #c2652a;
+}
+
+body {
+  font-family: 'Manrope', sans-serif;
+  background-color: #faf5ee;
+  color: #3a302a;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'EB Garamond', serif;
+}
+
+/* Glass panel background */
+.glass-panel {
+  background: rgba(250, 245, 238, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(216, 208, 200, 0.6);
+}
+
+.dark-glass-panel {
+  background: rgba(26, 20, 18, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(216, 208, 200, 0.15);
+}
+
+/* Masonry Grid */
+.masonry-grid {
+  column-count: 1;
+  column-gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .masonry-grid {
+    column-count: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .masonry-grid {
+    column-count: 3;
+  }
+}
+
+@media (min-width: 1280px) {
+  .masonry-grid {
+    column-count: 4;
+  }
+}
+
+.masonry-item {
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
+}
+
+/* Scrollbar customization */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f6f0e8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d8d0c8;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9a9088;
+}

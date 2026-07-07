@@ -1,0 +1,6 @@
+{
+  "name": "Sahara AI Prompt Gallery",
+  "description": "An elegant, curated AI art prompt gallery featuring detailed metadata, prompt search/filtering, automated prompt generation via Gemini, and a robust admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
