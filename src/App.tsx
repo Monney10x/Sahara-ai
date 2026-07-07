@@ -36,10 +36,10 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { Prompt, ViewMode, AdminTab } from "./types";
-import { INITIAL_PROMPTS } from "./data";
 import { 
   getSupabase, 
   isSupabaseConfigured, 
+  supabaseUrl,
   APPROVED_ADMIN_EMAILS, 
   isApprovedAdmin, 
   isSupabaseActive,
@@ -193,7 +193,7 @@ export default function App() {
   }, []);
 
   // Database of prompts (Live from Supabase)
-  const [prompts, setPrompts] = useState<Prompt[]>(INITIAL_PROMPTS);
+  const [prompts, setPrompts] = useState<Prompt[]>([]);
 
   // Database Connection Live Syncing States
   const [isDbLoading, setIsDbLoading] = useState(false);
@@ -202,7 +202,9 @@ export default function App() {
   // Persistent helper to manually/automatically refresh prompts from Supabase
   const refreshPrompts = async () => {
     if (!isSupabaseActive()) {
-      console.log("[Dashboard Metrics Load] Supabase is not active. Using local storage / seed prompts data.");
+      console.log("[Dashboard Metrics Load] Supabase is not active.");
+      setDbErrorMsg("Supabase is not active.");
+      setPrompts([]);
       return;
     }
     setIsDbLoading(true);
@@ -210,24 +212,18 @@ export default function App() {
     try {
       const { data, error } = await fetchPromptsFromSupabase();
       if (error) {
-        console.warn("[Dashboard Metrics Load] Supabase prompts query failed (table 'prompts' might be missing):", error);
+        console.warn("[Dashboard Metrics Load] Supabase prompts query failed:", error);
         setDbErrorMsg(error.message || JSON.stringify(error));
+        setPrompts([]);
       } else if (data) {
-        if (data.length === 0) {
-          console.log("[Dashboard Metrics Load] Supabase table 'prompts' exists but is empty. Seeding initial prompts with zero metrics...");
-          const seeded = await seedInitialPromptsToSupabase(INITIAL_PROMPTS);
-          if (seeded) {
-            setPrompts(INITIAL_PROMPTS);
-          }
-        } else {
-          console.log(`[Dashboard Metrics Load] Successfully fetched ${data.length} prompts from live Supabase.`);
-          console.log("[Dashboard Metrics Load] Live database calculated totalViews:", data.reduce((sum, p) => sum + p.views, 0), "totalCopies:", data.reduce((sum, p) => sum + p.copiedCount, 0));
-          setPrompts(data);
-        }
+        console.log(`[Dashboard Metrics Load] Successfully fetched ${data.length} prompts from live Supabase.`);
+        console.log("[Dashboard Metrics Load] Live database calculated totalViews:", data.reduce((sum, p) => sum + p.views, 0), "totalCopies:", data.reduce((sum, p) => sum + p.copiedCount, 0));
+        setPrompts(data);
       }
     } catch (err: any) {
       console.error("[Dashboard Metrics Load] Failed to sync prompts with Supabase:", err);
       setDbErrorMsg(err.message || String(err));
+      setPrompts([]);
     } finally {
       setIsDbLoading(false);
     }
@@ -849,15 +845,28 @@ export default function App() {
       if (isSupabaseActive()) {
         const { error } = await upsertPromptToSupabase(newPrompt);
         if (error) {
-          console.error("Supabase create sync failed:", error);
-          triggerToast(`Error: ${error.message || "Failed to create database entry"}`);
-        } else {
-          triggerToast(`Successfully published "${userFormTitle}" to database.`);
-          await refreshPrompts();
+          throw new Error(`Supabase create sync failed: ${error.message || JSON.stringify(error)}`);
         }
+        
+        // Database Debug: Confirm row actually exists in Supabase table
+        const supabase = getSupabase();
+        if (supabase) {
+          const { data: dbCheck, error: fetchErr } = await supabase
+            .from("prompts")
+            .select("id")
+            .eq("id", newPrompt.id)
+            .single();
+            
+          console.log(`[Database Debug] Verifying insert for row id: ${newPrompt.id}. Match found:`, !!dbCheck, "Fetch error:", fetchErr);
+          if (fetchErr || !dbCheck) {
+            throw new Error(`Database confirmation failed: The inserted prompt (ID: ${newPrompt.id}) could not be found in the prompts table. Please verify if your 'prompts' table is created and writable.`);
+          }
+        }
+        
+        triggerToast(`Successfully published "${userFormTitle}" to database.`);
+        await refreshPrompts();
       } else {
-        setPrompts(prev => [newPrompt, ...prev]);
-        triggerToast(`Successfully published "${userFormTitle}" locally (Offline fallback).`);
+        throw new Error("Supabase is not configured or inactive. Cannot publish prompt.");
       }
 
       resetUserForm();
@@ -945,15 +954,28 @@ export default function App() {
         if (isSupabaseActive()) {
           const { error } = await upsertPromptToSupabase(updatedPrompt);
           if (error) {
-            console.error("Supabase edit sync failed:", error);
-            triggerToast(`Error: ${error.message || "Failed to update database"}`);
-          } else {
-            triggerToast(`Successfully updated "${formTitle}" in database.`);
-            await refreshPrompts();
+            throw new Error(`Supabase edit sync failed: ${error.message || JSON.stringify(error)}`);
           }
+          
+          // Database Debug: Confirm row actually exists and is updated in Supabase table
+          const supabase = getSupabase();
+          if (supabase) {
+            const { data: dbCheck, error: fetchErr } = await supabase
+              .from("prompts")
+              .select("id")
+              .eq("id", formId)
+              .single();
+              
+            console.log(`[Database Debug] Verifying update for row id: ${formId}. Match found:`, !!dbCheck, "Fetch error:", fetchErr);
+            if (fetchErr || !dbCheck) {
+              throw new Error(`Database confirmation failed: The updated prompt (ID: ${formId}) could not be verified in the prompts table.`);
+            }
+          }
+
+          triggerToast(`Successfully updated "${formTitle}" in database.`);
+          await refreshPrompts();
         } else {
-          setPrompts(prev => prev.map(p => p.id === formId ? updatedPrompt : p));
-          triggerToast(`Successfully updated "${formTitle}" locally (Offline fallback).`);
+          throw new Error("Supabase is not configured or inactive. Cannot update prompt.");
         }
       } else {
         // Create new prompt
@@ -980,15 +1002,28 @@ export default function App() {
         if (isSupabaseActive()) {
           const { error } = await upsertPromptToSupabase(newPrompt);
           if (error) {
-            console.error("Supabase create sync failed:", error);
-            triggerToast(`Error: ${error.message || "Failed to create database entry"}`);
-          } else {
-            triggerToast(`Successfully published "${formTitle}" to database.`);
-            await refreshPrompts();
+            throw new Error(`Supabase create sync failed: ${error.message || JSON.stringify(error)}`);
           }
+          
+          // Database Debug: Confirm row actually exists in Supabase table
+          const supabase = getSupabase();
+          if (supabase) {
+            const { data: dbCheck, error: fetchErr } = await supabase
+              .from("prompts")
+              .select("id")
+              .eq("id", newPrompt.id)
+              .single();
+              
+            console.log(`[Database Debug] Verifying insert for row id: ${newPrompt.id}. Match found:`, !!dbCheck, "Fetch error:", fetchErr);
+            if (fetchErr || !dbCheck) {
+              throw new Error(`Database confirmation failed: The inserted prompt (ID: ${newPrompt.id}) could not be found in the prompts table.`);
+            }
+          }
+
+          triggerToast(`Successfully published "${formTitle}" to database.`);
+          await refreshPrompts();
         } else {
-          setPrompts(prev => [newPrompt, ...prev]);
-          triggerToast(`Successfully published "${formTitle}" locally (Offline fallback).`);
+          throw new Error("Supabase is not configured or inactive. Cannot publish prompt.");
         }
       }
 
@@ -2512,10 +2547,13 @@ export default function App() {
 
                     <div className="mt-6 p-4 rounded-lg bg-surface border border-outline-variant/50 text-xs text-on-surface-variant space-y-2">
                       <p>
-                        <strong className="text-on-surface">VITE_SUPABASE_URL:</strong> {isSupabaseConfigured ? "configured (Verified)" : "missing or contains template values"}
+                        <strong className="text-on-surface">VITE_SUPABASE_URL:</strong> {isSupabaseConfigured ? `"${supabaseUrl}"` : "missing or contains template values"}
                       </p>
                       <p>
                         <strong className="text-on-surface">VITE_SUPABASE_ANON_KEY:</strong> {isSupabaseConfigured ? "configured (Verified)" : "missing or contains template values"}
+                      </p>
+                      <p className="text-[10px] text-primary/80 mt-1 font-mono">
+                        💡 Tip: If you ran the SQL on your database but columns are still reported as missing, execute <code className="bg-[#1a1412] text-[#f4efe3] px-1 py-0.5 rounded">NOTIFY pgrst, 'reload schema';</code> in your Supabase SQL editor to force-refresh the PostgREST schema cache!
                       </p>
                       {dbErrorMsg && (
                         <div className="mt-4 p-3 bg-error-container/20 border border-error/20 text-error rounded-lg flex items-start gap-2">

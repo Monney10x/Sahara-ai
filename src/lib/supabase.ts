@@ -2,8 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { Prompt } from "../types";
 
 const env = (import.meta as any).env || {};
-const supabaseUrl = env.VITE_SUPABASE_URL || "";
-const supabaseAnonKey = env.VITE_SUPABASE_ANON_KEY || "";
+export const supabaseUrl = env.VITE_SUPABASE_URL || "";
+export const supabaseAnonKey = env.VITE_SUPABASE_ANON_KEY || "";
 
 export const isSupabaseConfigured = 
   typeof supabaseUrl === "string" && 
@@ -25,6 +25,7 @@ export function getSupabase() {
   
   if (!supabaseInstance) {
     try {
+      console.log("[Supabase Initialization] Target Project URL:", supabaseUrl);
       supabaseInstance = createClient(supabaseUrl, supabaseAnonKey);
     } catch (err) {
       console.error("Supabase initialization failed with invalid config:", err);
@@ -118,17 +119,27 @@ export async function fetchPromptsFromSupabase(): Promise<{ data: Prompt[] | nul
   if (!supabase) return { data: null, error: "Supabase client not active" };
   
   try {
+    console.log(`[Supabase Connection Debug] Fetching from URL: "${supabaseUrl}"`);
     const { data, error } = await supabase
       .from("prompts")
       .select("*")
       .order("created_at", { ascending: false });
       
     if (error) {
+      console.error("[Supabase Connection Debug] Error querying 'prompts' table:", error);
       return { data: null, error };
+    }
+    
+    if (data && data.length > 0) {
+      console.log("[Supabase Connection Debug] Successfully retrieved rows. Row count:", data.length);
+      console.log("[Supabase Connection Debug] First row schema columns:", Object.keys(data[0]));
+    } else {
+      console.log("[Supabase Connection Debug] Successfully queried prompts. Table is empty (0 rows).");
     }
     
     return { data: (data || []).map(mapDbRowToPrompt), error: null };
   } catch (err: any) {
+    console.error("[Supabase Connection Debug] Caught exception during fetch:", err);
     return { data: null, error: err };
   }
 }
