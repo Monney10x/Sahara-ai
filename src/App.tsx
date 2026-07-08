@@ -1111,12 +1111,12 @@ export default function App() {
 
       {/* Global Background Wallpaper for Darkened Gallery View */}
       {currentMode === "gallery" && (
-        <div className="fixed inset-0 z-0 bg-[#1a1412] transition-opacity duration-500">
+        <div className="fixed inset-0 z-0 bg-[#193947] transition-opacity duration-500">
           <div 
             className="absolute inset-0 opacity-25 mix-blend-overlay bg-cover bg-center pointer-events-none" 
             style={{ backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuD7aalBpqtNAQKh8v1iTXgyLc-8Ogb94qaH_so1B5WrQk7_Ct5dtYZt_JFRiQLZpG4NOt5BjzLTMiO-coP4xx1MF9T9-L0-W_xEuZWS6nqK9WI_Ef68xZnBFCUWaChZF_iy1jsb4vF57d4MRaIgTBg8YbcSotkBvwdDHeyWCsEPgwnYx8LDlUovWYMTwFQPC_NosMm_J4zYSAHVZu9ytUPPcp895HU4RaTlucaTjpicoKl3qM-HTK6R')" }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#1a1412]/90 via-[#1a1412]/75 to-[#1a1412] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#193947]/90 via-[#193947]/75 to-[#193947] pointer-events-none" />
         </div>
       )}
 
@@ -1125,12 +1125,12 @@ export default function App() {
         className={`fixed top-0 w-full z-50 transition-all duration-300 border-b ${
           currentMode === "gallery"
             ? isScrolled 
-              ? "bg-[#1a1412]/90 backdrop-blur-md border-outline-variant/10 shadow-lg" 
+              ? "bg-[#193947]/90 backdrop-blur-md border-outline-variant/10 shadow-lg" 
               : "bg-transparent border-transparent"
             : "bg-surface/85 backdrop-blur-md border-outline-variant/40 shadow-sm"
         }`}
       >
-        <div className="flex justify-between items-center px-6 py-4 max-w-screen-2xl mx-auto w-full">
+        <div className="flex justify-between items-center px-6 py-4 max-w-screen-2xl mx-auto w-full bg-[#193947]">
           {/* Brand Logo */}
           <button 
             onClick={() => {
@@ -1242,9 +1242,9 @@ export default function App() {
             SCREEN 1: THE CURATED PROMPT GALLERY (Atmospheric Warm-Dark Theme)
             ========================================================================= */}
         {currentMode === "gallery" && (
-          <div className="pt-24 pb-20">
+          <div className="pt-[99px] pb-[160px] pl-[7px] mr-0 border-0 border-dotted rounded-none border-[#0a0907] bg-[#193947]">
             {/* Hero Section */}
-            <section className="relative pt-16 pb-12 px-6 max-w-screen-xl mx-auto flex flex-col items-center text-center">
+            <section className="relative pt-16 pb-12 px-6 max-w-screen-xl mx-auto flex flex-col items-center text-center bg-[#193947]">
               <motion.h1 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -1279,7 +1279,7 @@ export default function App() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search prompts or enter a concept to Generate..."
-                  className="w-full pl-13 pr-36 py-4.5 bg-[#1a1412]/60 backdrop-blur-xl border border-outline-variant/30 rounded-full text-surface-bright font-body focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent placeholder-surface-dim/50 shadow-lg transition-all"
+                  className="w-full pl-13 pr-36 py-4.5 bg-[#193947]/60 backdrop-blur-xl border border-outline-variant/30 rounded-full text-surface-bright font-body focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent placeholder-surface-dim/50 shadow-lg transition-all"
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && searchQuery.trim()) {
                       setAiInputPrompt(searchQuery);
@@ -1399,7 +1399,7 @@ export default function App() {
                         </div>
 
                         {/* Interactive Overlay Hover details */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#1a1412]/95 via-[#1a1412]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5">
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#193947]/95 via-[#193947]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5">
                           <div className="flex justify-between items-start mb-2">
                             <span className="bg-primary/20 backdrop-blur-md text-primary-fixed border border-primary/30 px-2.5 py-1 rounded-md text-[10px] font-label font-bold uppercase tracking-wider">
                               {prompt.category}
