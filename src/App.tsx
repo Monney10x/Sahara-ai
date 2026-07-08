@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { Prompt, ViewMode, AdminTab } from "./types";
+import { BackgroundAnimation } from "./components/BackgroundAnimation";
 import { 
   getSupabase, 
   isSupabaseConfigured, 
@@ -1117,6 +1118,7 @@ export default function App() {
             style={{ backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuD7aalBpqtNAQKh8v1iTXgyLc-8Ogb94qaH_so1B5WrQk7_Ct5dtYZt_JFRiQLZpG4NOt5BjzLTMiO-coP4xx1MF9T9-L0-W_xEuZWS6nqK9WI_Ef68xZnBFCUWaChZF_iy1jsb4vF57d4MRaIgTBg8YbcSotkBvwdDHeyWCsEPgwnYx8LDlUovWYMTwFQPC_NosMm_J4zYSAHVZu9ytUPPcp895HU4RaTlucaTjpicoKl3qM-HTK6R')" }}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#193947]/90 via-[#193947]/75 to-[#193947] pointer-events-none" />
+          <BackgroundAnimation />
         </div>
       )}
 
@@ -1242,9 +1244,9 @@ export default function App() {
             SCREEN 1: THE CURATED PROMPT GALLERY (Atmospheric Warm-Dark Theme)
             ========================================================================= */}
         {currentMode === "gallery" && (
-          <div className="pt-[99px] pb-[160px] pl-[7px] mr-0 border-0 border-dotted rounded-none border-[#0a0907] bg-[#193947]">
+          <div className="pt-24 pb-20">
             {/* Hero Section */}
-            <section className="relative pt-16 pb-12 px-6 max-w-screen-xl mx-auto flex flex-col items-center text-center bg-[#193947]">
+            <section className="relative pt-16 pb-12 px-6 max-w-screen-xl mx-auto flex flex-col items-center text-center">
               <motion.h1 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -1479,54 +1481,62 @@ export default function App() {
         )}
 
         {/* =========================================================================
-            SCREEN 2: PROMPT DETAILS SHADOW SHOWCASE (Elegant Warm-Light Theme)
+            SCREEN 2: PROMPT DETAILS SHADOW SHOWCASE (Elegant Premium Dark-Teal Theme)
             ========================================================================= */}
         {currentMode === "details" && (
-          <div className="pt-24 pb-20 bg-background text-on-background">
-            <div className="px-4 md:px-8 max-w-screen-2xl mx-auto w-full">
+          <div className="relative pt-24 pb-20 bg-gradient-to-b from-[#0B3A42] to-[#071F26] text-white min-h-screen overflow-hidden">
+            {/* Background parallax effects */}
+            <BackgroundAnimation />
+            
+            <div className="relative z-10 px-4 md:px-8 max-w-screen-2xl mx-auto w-full">
               
               {/* Breadcrumbs back navigation */}
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-                <div className="flex items-center gap-2 text-on-surface-variant text-xs font-label">
+                <div className="flex items-center gap-2 text-white/70 text-xs font-label">
                   <button 
                     onClick={() => {
                       setCurrentMode("gallery");
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
-                    className="hover:text-primary flex items-center gap-1 transition-colors font-semibold"
+                    className="hover:text-primary-fixed-dim text-white flex items-center gap-1 transition-colors font-semibold"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Gallery</span>
                   </button>
-                  <ChevronRight className="w-3 h-3 text-outline-variant" />
-                  <span className="text-on-surface font-semibold">{activePrompt.title}</span>
+                  <ChevronRight className="w-3 h-3 text-primary/50" />
+                  <span className="text-primary-fixed-dim font-semibold">{activePrompt.title}</span>
                 </div>
               </div>
 
               {/* Bento Grid Layout */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
                 
-                {/* Main Image Showcase */}
-                <div className="lg:col-span-8 rounded-xl overflow-hidden shadow-[0_4px_30px_rgba(58,48,42,0.04)] relative group bg-surface-container border border-outline-variant/40">
-                  <img 
-                    src={activePrompt.imageUrl} 
-                    alt={activePrompt.title}
-                    className="w-full h-auto max-h-[750px] object-cover transition-transform duration-700 group-hover:scale-101"
-                  />
+                {/* Main Image Showcase with ambient orange/gold glow background */}
+                <div className="relative lg:col-span-8 group">
+                  {/* Glowing halo behind the image container */}
+                  <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 to-primary-container/10 rounded-2xl blur-xl opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-300" />
                   
-                  {/* Floating Action Badge overlay */}
-                  <div className="absolute bottom-6 left-1/2 -translate-x-1/2 glass-panel px-6 py-3 rounded-full flex items-center gap-6 shadow-md">
-                    <button 
-                      onClick={() => handleLikePrompt(activePrompt.id, activePrompt.title)}
-                      className="flex items-center gap-2 text-on-surface hover:text-primary transition-colors font-label font-bold text-xs"
-                    >
-                      <Heart className="w-4 h-4 text-tertiary" />
-                      <span>{activePrompt.likes} Likes</span>
-                    </button>
-                    <div className="w-px h-4 bg-outline-variant" />
-                    <div className="flex items-center gap-2 text-on-surface font-label font-bold text-xs">
-                      <Eye className="w-4 h-4 text-primary" />
-                      <span>{activePrompt.views} Views</span>
+                  <div className="relative rounded-2xl overflow-hidden shadow-[0_0_50px_rgba(194,101,42,0.15)] border border-white/10 bg-[#071F26]/60 backdrop-blur-sm">
+                    <img 
+                      src={activePrompt.imageUrl} 
+                      alt={activePrompt.title}
+                      className="w-full h-auto max-h-[750px] object-cover transition-transform duration-700 group-hover:scale-102"
+                    />
+                    
+                    {/* Floating Action Badge overlay - Glassmorphism style */}
+                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-[#071F26]/80 border border-primary/30 backdrop-blur-md px-6 py-3 rounded-full flex items-center gap-6 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+                      <button 
+                        onClick={() => handleLikePrompt(activePrompt.id, activePrompt.title)}
+                        className="flex items-center gap-2 text-white hover:text-primary-fixed-dim transition-colors font-label font-bold text-xs"
+                      >
+                        <Heart className="w-4 h-4 text-primary fill-primary/25" />
+                        <span>{activePrompt.likes} Likes</span>
+                      </button>
+                      <div className="w-px h-4 bg-white/10" />
+                      <div className="flex items-center gap-2 text-white font-label font-bold text-xs">
+                        <Eye className="w-4 h-4 text-primary-fixed-dim" />
+                        <span>{activePrompt.views} Views</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1534,30 +1544,33 @@ export default function App() {
                 {/* Details Sidebar container */}
                 <div className="lg:col-span-4 flex flex-col gap-6">
                   
-                  {/* Actions card */}
-                  <div className="glass-panel p-8 rounded-xl flex flex-col gap-6 shadow-[0_2px_16px_rgba(58,48,42,0.04)] border border-outline-variant/60">
+                  {/* Actions card - Premium Dark Glassmorphic */}
+                  <div className="bg-[#071F26]/50 backdrop-blur-md p-8 rounded-2xl flex flex-col gap-6 shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-primary/20 relative overflow-hidden group">
+                    {/* Hover reflection overlay */}
+                    <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary/0 via-primary/30 to-primary/0 transition-all duration-500 group-hover:via-primary/60" />
+                    
                     <div>
-                      <span className="bg-primary-fixed text-on-primary-fixed px-2.5 py-1 rounded text-[10px] font-bold tracking-wide uppercase font-label">
+                      <span className="bg-primary/10 text-primary-fixed-dim border border-primary/30 px-3 py-1 rounded-md text-[10px] font-bold tracking-wide uppercase font-label">
                         {activePrompt.category}
                       </span>
-                      <h1 className="font-headline text-3xl font-bold text-on-surface mt-2 leading-tight">
+                      <h1 className="font-headline text-3xl font-bold text-white mt-3 leading-tight tracking-tight">
                         {activePrompt.title}
                       </h1>
-                      <p className="text-xs text-on-surface-variant font-label mt-1">
-                        Curated by <span className="font-bold">{activePrompt.author}</span>
+                      <p className="text-xs text-white/70 font-label mt-2">
+                        Curated by <span className="font-bold text-primary-fixed-dim">{activePrompt.author}</span>
                       </p>
                     </div>
 
                     <div className="flex flex-col gap-3">
-                      {/* Copy Prompt Button */}
+                      {/* Copy Prompt Button with Sahara orange/gold glow */}
                       <button 
                         onClick={() => handleCopyPrompt(activePrompt)}
-                        className="w-full bg-primary text-on-primary py-3.5 px-6 rounded-lg font-label font-bold flex justify-center items-center gap-2 hover:bg-primary-container hover:text-on-primary-container transition-all active:scale-95 duration-200 cursor-pointer shadow-sm"
+                        className="w-full bg-primary text-white hover:bg-primary-container py-3.5 px-6 rounded-xl font-label font-bold flex justify-center items-center gap-2 hover:shadow-[0_0_25px_rgba(194,101,42,0.5)] transition-all active:scale-97 duration-300 cursor-pointer"
                       >
                         {copiedId === activePrompt.id ? (
                           <>
-                            <Check className="w-5 h-5 text-green-300" />
-                            <span>Prompt Copied!</span>
+                            <Check className="w-5 h-5 text-emerald-950 stroke-[3px]" />
+                            <span className="text-emerald-950 font-extrabold">Prompt Copied!</span>
                           </>
                         ) : (
                           <>
@@ -1571,11 +1584,11 @@ export default function App() {
                       <button 
                         onClick={() => handleDownloadImage(activePrompt)}
                         disabled={downloadingId === activePrompt.id}
-                        className="w-full border border-outline-variant bg-transparent text-on-surface py-3.5 px-6 rounded-lg font-label font-bold flex justify-center items-center gap-2 hover:bg-surface-container transition-all active:scale-95 duration-200 disabled:opacity-50"
+                        className="w-full border border-white/20 bg-white/5 text-white py-3.5 px-6 rounded-xl font-label font-bold flex justify-center items-center gap-2 hover:bg-white/10 hover:border-primary/30 transition-all active:scale-97 duration-300 disabled:opacity-50"
                       >
                         {downloadingId === activePrompt.id ? (
                           <>
-                            <Loader2 className="w-5 h-5 animate-spin text-primary" />
+                            <Loader2 className="w-5 h-5 animate-spin text-primary-fixed-dim" />
                             <span>Preparing File...</span>
                           </>
                         ) : (
@@ -1588,16 +1601,16 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Prompt Text & Negative details card */}
-                  <div className="bg-surface-container-low p-8 rounded-xl flex flex-col gap-6 border border-outline-variant/40 shadow-[0_2px_16px_rgba(58,48,42,0.04)]">
+                  {/* Prompt Text & Negative details card - Premium Dark Glassmorphic */}
+                  <div className="bg-[#071F26]/30 backdrop-blur-md p-8 rounded-2xl flex flex-col gap-6 border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
                     
                     {/* Positive Prompt */}
                     <div>
-                      <h3 className="font-headline text-lg font-bold text-on-surface mb-2.5 flex items-center gap-2">
-                        <MessageSquare className="text-primary w-5 h-5 flex-shrink-0" />
+                      <h3 className="font-headline text-lg font-bold text-white mb-3 flex items-center gap-2">
+                        <MessageSquare className="text-primary-fixed-dim w-5 h-5 flex-shrink-0" />
                         <span>Full Prompt</span>
                       </h3>
-                      <p className="font-body text-on-surface-variant text-sm leading-relaxed p-4 bg-white rounded-lg border border-outline-variant/40 select-all select-text selection:bg-primary/20">
+                      <p className="font-body text-white/90 text-sm leading-relaxed p-4 bg-[#071F26]/75 rounded-xl border border-white/5 select-all select-text selection:bg-primary/30">
                         {activePrompt.promptText}
                       </p>
                     </div>
@@ -1605,46 +1618,46 @@ export default function App() {
                     {/* Negative Prompt */}
                     {activePrompt.negativePrompt && (
                       <div>
-                        <h3 className="font-headline text-lg font-bold text-on-surface mb-2.5 flex items-center gap-2">
-                          <Ban className="text-tertiary w-5 h-5 flex-shrink-0" />
+                        <h3 className="font-headline text-lg font-bold text-white mb-3 flex items-center gap-2">
+                          <Ban className="text-primary w-5 h-5 flex-shrink-0" />
                           <span>Negative Prompt</span>
                         </h3>
-                        <p className="font-body text-on-surface-variant text-sm leading-relaxed p-4 bg-white rounded-lg border border-outline-variant/40 select-all selection:bg-tertiary/10">
+                        <p className="font-body text-white/90 text-sm leading-relaxed p-4 bg-[#071F26]/75 rounded-xl border border-white/5 select-all selection:bg-primary/15">
                           {activePrompt.negativePrompt}
                         </p>
                       </div>
                     )}
 
-                    <div className="h-px w-full bg-outline-variant/50" />
+                    <div className="h-px w-full bg-white/10" />
 
                     {/* Model Metadata Grid */}
                     <div className="grid grid-cols-2 gap-y-5 gap-x-4">
                       <div>
-                        <p className="text-[10px] font-label text-on-surface-variant/80 uppercase tracking-wider">AI Model</p>
-                        <p className="font-body text-sm text-on-surface font-semibold flex items-center gap-1.5 mt-0.5">
-                          <Cpu className="w-4 h-4 text-primary" />
+                        <p className="text-[10px] font-label text-primary-fixed-dim/80 uppercase tracking-widest font-bold">AI Model</p>
+                        <p className="font-body text-sm text-white font-semibold flex items-center gap-1.5 mt-1.5">
+                          <Cpu className="w-4 h-4 text-primary-fixed-dim" />
                           <span>{activePrompt.model}</span>
                         </p>
                       </div>
 
                       <div>
-                        <p className="text-[10px] font-label text-on-surface-variant/80 uppercase tracking-wider">Dimensions</p>
-                        <p className="font-body text-sm text-on-surface font-semibold flex items-center gap-1.5 mt-0.5">
-                          <Maximize2 className="w-4 h-4 text-primary" />
+                        <p className="text-[10px] font-label text-primary-fixed-dim/80 uppercase tracking-widest font-bold">Dimensions</p>
+                        <p className="font-body text-sm text-white font-semibold flex items-center gap-1.5 mt-1.5">
+                          <Maximize2 className="w-4 h-4 text-primary-fixed-dim" />
                           <span>{activePrompt.dimensions}</span>
                         </p>
                       </div>
 
                       <div>
-                        <p className="text-[10px] font-label text-on-surface-variant/80 uppercase tracking-wider">Sampler</p>
-                        <p className="font-body text-sm text-on-surface font-semibold mt-0.5">
+                        <p className="text-[10px] font-label text-primary-fixed-dim/80 uppercase tracking-widest font-bold">Sampler</p>
+                        <p className="font-body text-sm text-white font-semibold mt-1.5">
                           {activePrompt.sampler}
                         </p>
                       </div>
 
                       <div>
-                        <p className="text-[10px] font-label text-on-surface-variant/80 uppercase tracking-wider">Steps</p>
-                        <p className="font-body text-sm text-on-surface font-semibold mt-0.5">
+                        <p className="text-[10px] font-label text-primary-fixed-dim/80 uppercase tracking-widest font-bold">Steps</p>
+                        <p className="font-body text-sm text-white font-semibold mt-1.5">
                           {activePrompt.steps}
                         </p>
                       </div>
@@ -1653,7 +1666,7 @@ export default function App() {
                     {/* Tag list */}
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {activePrompt.tags.map(tag => (
-                        <span key={tag} className="px-2.5 py-1 bg-secondary-container text-on-secondary-container rounded-md text-xs font-label">
+                        <span key={tag} className="px-2.5 py-1.5 bg-primary/10 text-primary-fixed-dim border border-primary/20 rounded-lg text-xs font-label font-semibold">
                           {tag}
                         </span>
                       ))}
@@ -1664,7 +1677,7 @@ export default function App() {
 
               {/* Related Similar Prompts Slider / Section */}
               <div className="mt-20">
-                <h2 className="font-headline text-3xl font-bold text-on-surface mb-8 border-b border-outline-variant/50 pb-4">
+                <h2 className="font-headline text-3xl font-bold text-white mb-8 border-b border-white/10 pb-4">
                   Explore Similar Inspiration
                 </h2>
                 
@@ -1679,23 +1692,23 @@ export default function App() {
                         // Increment view count realistically
                         setPrompts(prev => prev.map(p => p.id === prompt.id ? { ...p, views: p.views + 1 } : p));
                       }}
-                      className="masonry-item rounded-xl overflow-hidden relative group shadow-[0_2px_16px_rgba(58,48,42,0.04)] bg-surface-container-low cursor-pointer border border-outline-variant/30"
+                      className="masonry-item rounded-2xl overflow-hidden relative group shadow-2xl bg-[#071F26]/40 cursor-pointer border border-white/10 hover:border-primary/30 transition-colors duration-300"
                     >
                       <img 
                         src={prompt.imageUrl} 
                         alt={prompt.title}
-                        className="w-full h-auto transition-transform duration-500 group-hover:scale-104"
+                        className="w-full h-auto transition-transform duration-500 group-hover:scale-103"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
-                        <div className="text-on-primary">
-                          <p className="font-headline font-bold text-lg mb-1">{prompt.title}</p>
-                          <div className="flex gap-4 text-xs font-label opacity-90">
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#071F26] via-[#071F26]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+                        <div>
+                          <p className="font-headline font-bold text-lg mb-2 text-white">{prompt.title}</p>
+                          <div className="flex gap-4 text-xs font-label opacity-90 text-white/90">
                             <span className="flex items-center gap-1">
-                              <Heart className="w-3.5 h-3.5 text-tertiary" /> 
+                              <Heart className="w-3.5 h-3.5 text-primary fill-primary/20" /> 
                               {prompt.likes}
                             </span>
                             <span className="flex items-center gap-1">
-                              <Copy className="w-3.5 h-3.5 text-primary" /> 
+                              <Copy className="w-3.5 h-3.5 text-primary-fixed-dim" /> 
                               {prompt.copiedCount}
                             </span>
                           </div>
