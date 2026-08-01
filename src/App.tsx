@@ -70,6 +70,25 @@ const ART_IMAGES = [
 // Rich default seed prompts with high quality images across categories
 const DEFAULT_SEED_PROMPTS: Prompt[] = [
   {
+    id: "p0",
+    title: "Vector Comic Avatar & Mystic Knot",
+    promptText: "Stylish 2D vector comic book illustration of a young handsome man with a short trimmed beard, dark styled hair, wearing a blue vertical striped collared shirt, looking over his shoulder against a half-tone pop-art dot gradient background. Floating above his head is a glowing pink speech bubble containing an intricate white geometric endless knot emblem, clean cell shading, high-contrast digital illustration, 8k resolution",
+    negativePrompt: "blurry, photorealistic skin pores, 3d render, extra hands, distorted face, low quality",
+    category: "Realistic Portrait",
+    model: "Midjourney v6",
+    dimensions: "1:1",
+    sampler: "DPM++ 2M Karras",
+    steps: 40,
+    imageUrl: "https://i.ibb.co/N6Q9c0gc/HFPIe-FCXc-AAM-x9.jpg",
+    views: 3420,
+    likes: 890,
+    copiedCount: 512,
+    isLive: true,
+    tags: ["Vector Art", "Avatar", "Comic Style", "Portrait", "Illustration"],
+    author: "Sahara AI Studio",
+    createdAt: "2026-03-06T10:00:00Z"
+  },
+  {
     id: "p1",
     title: "Golden Hour Nomad Sanctuary",
     promptText: "Breathtaking minimalist desert sanctuary architecture built into terracotta sandstone dunes, glowing warm golden hour sunlight, ethereal atmospheric dust particles, natural limestone textures, photo by Alex Strohl, cinematic composition, 8k resolution, octane render",
@@ -401,8 +420,16 @@ export default function App() {
       if (error) {
         console.warn("Supabase prompts query failed:", error);
         setDbErrorMsg(error.message || JSON.stringify(error));
-      } else if (data && data.length > 0) {
-        setPrompts(data);
+      } else if (data) {
+        // Merge Supabase prompts with local AI Studio seed prompts so both are displayed in General
+        const supabaseIds = new Set(data.map(p => p.id));
+        const supabaseTitles = new Set(data.map(p => p.title.toLowerCase().trim()));
+
+        const localSeedOnly = DEFAULT_SEED_PROMPTS.filter(p => 
+          !supabaseIds.has(p.id) && !supabaseTitles.has(p.title.toLowerCase().trim())
+        );
+
+        setPrompts([...data, ...localSeedOnly]);
       }
     } catch (err: any) {
       console.error("Failed to sync prompts with Supabase:", err);
