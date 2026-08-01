@@ -382,6 +382,10 @@ export default function App() {
   useEffect(() => {
     if (isVerifyingSession) return;
 
+    // By default, always start in gallery home mode when user opens the site
+    setCurrentMode("gallery");
+    setBottomNavTab("home");
+
     const handleHashChange = () => {
       const hash = window.location.hash;
       if (hash === "#/admin/login" || hash === "#admin-login") {
@@ -396,15 +400,14 @@ export default function App() {
           setCurrentMode("admin");
         } else {
           setCurrentMode("admin-login");
-          window.location.hash = "#/admin/login";
         }
       } else if (hash === "" || hash === "#/") {
         setCurrentMode("gallery");
+        setBottomNavTab("home");
       }
     };
 
     window.addEventListener("hashchange", handleHashChange);
-    handleHashChange();
 
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, [isAdminLoggedIn, isVerifyingSession]);
@@ -1453,8 +1456,12 @@ export default function App() {
             </form>
 
             <button 
-              onClick={() => setCurrentMode("gallery")}
-              className="w-full mt-4 text-center text-xs text-white/60 hover:text-white"
+              onClick={() => {
+                setCurrentMode("gallery");
+                setBottomNavTab("home");
+                window.location.hash = "";
+              }}
+              className="w-full mt-4 text-center text-xs text-white/60 hover:text-white cursor-pointer"
             >
               ← Back to Sahara AI Gallery
             </button>
@@ -1475,7 +1482,11 @@ export default function App() {
             </div>
             <div className="flex gap-2">
               <button 
-                onClick={() => setCurrentMode("gallery")}
+                onClick={() => {
+                  setCurrentMode("gallery");
+                  setBottomNavTab("home");
+                  window.location.hash = "";
+                }}
                 className="px-3.5 py-2 bg-white/10 hover:bg-white/15 rounded-xl text-xs font-semibold text-white transition-colors cursor-pointer"
               >
                 View Gallery
