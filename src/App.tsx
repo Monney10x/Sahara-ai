@@ -48,6 +48,7 @@ import {
   isSupabaseActive,
   fetchPromptsFromSupabase,
   upsertPromptToSupabase,
+  seedInitialPromptsToSupabase,
   deletePromptFromSupabase,
   incrementViewsInSupabase,
   incrementLikesInSupabase,
@@ -420,16 +421,27 @@ export default function App() {
       if (error) {
         console.warn("Supabase prompts query failed:", error);
         setDbErrorMsg(error.message || JSON.stringify(error));
-      } else if (data) {
-        // Merge Supabase prompts with local AI Studio seed prompts so both are displayed in General
-        const supabaseIds = new Set(data.map(p => p.id));
-        const supabaseTitles = new Set(data.map(p => p.title.toLowerCase().trim()));
+      } else {
+        const supabasePrompts = data || [];
+        const supabaseIds = new Set(supabasePrompts.map(p => p.id));
+        const supabaseTitles = new Set(supabasePrompts.map(p => p.title.toLowerCase().trim()));
 
-        const localSeedOnly = DEFAULT_SEED_PROMPTS.filter(p => 
+        const missingSeedPrompts = DEFAULT_SEED_PROMPTS.filter(p => 
           !supabaseIds.has(p.id) && !supabaseTitles.has(p.title.toLowerCase().trim())
         );
 
-        setPrompts([...data, ...localSeedOnly]);
+        // Upload any missing seed prompts to Supabase so ALL users connected to Supabase receive both
+        if (missingSeedPrompts.length > 0) {
+          console.log(`[Supabase Sync] Seeding ${missingSeedPrompts.length} missing prompt(s) to Supabase...`);
+          seedInitialPromptsToSupabase(missingSeedPrompts)
+            .then(ok => {
+              if (ok) console.log("[Supabase Sync] Successfully saved missing seed prompts to Supabase database.");
+            })
+            .catch(e => console.warn("[Supabase Sync] Seeding warning:", e));
+        }
+
+        // Show both Supabase prompts AND local seed prompts together in General
+        setPrompts([...supabasePrompts, ...missingSeedPrompts]);
       }
     } catch (err: any) {
       console.error("Failed to sync prompts with Supabase:", err);
