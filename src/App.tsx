@@ -708,6 +708,75 @@ export default function App() {
     }
   };
 
+  // Admin Image File Selection Handler
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setFormImageFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Admin New Prompt Submission Handler
+  const handleAdminSubmitNewPrompt = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formTitle.trim() || !formPromptText.trim()) {
+      triggerToast("Title and Prompt text are required.");
+      return;
+    }
+
+    const imgUrlToUse = formImagePreview || formImageUrl.trim() || ART_IMAGES[Math.floor(Math.random() * ART_IMAGES.length)];
+
+    setIsSavingForm(true);
+    try {
+      const newPrompt: Prompt = {
+        id: formId || `prompt-${Date.now()}`,
+        title: formTitle.trim(),
+        promptText: formPromptText.trim(),
+        negativePrompt: formNegativePrompt.trim(),
+        category: formCategory || "General",
+        model: formModel || "Midjourney v6",
+        dimensions: "1:1",
+        sampler: "DPM++ 2M Karras",
+        steps: 40,
+        imageUrl: imgUrlToUse,
+        views: 0,
+        likes: 0,
+        copiedCount: 0,
+        isLive: true,
+        tags: [formCategory || "General", "Sahara Admin"],
+        author: adminUserEmail ? adminUserEmail.split("@")[0] : "Admin",
+        createdAt: new Date().toISOString()
+      };
+
+      setPrompts(prev => [newPrompt, ...prev.filter(p => p.id !== newPrompt.id)]);
+      triggerToast(`Prompt "${newPrompt.title}" saved & published!`);
+
+      if (isSupabaseActive()) {
+        await upsertPromptToSupabase(newPrompt);
+      }
+
+      // Reset form
+      setFormId(null);
+      setFormTitle("");
+      setFormPromptText("");
+      setFormNegativePrompt("");
+      setFormCategory("General");
+      setFormImageUrl("");
+      setFormImageFile(null);
+      setFormImagePreview("");
+    } catch (err) {
+      console.error("Failed to save prompt:", err);
+      triggerToast("Error saving prompt.");
+    } finally {
+      setIsSavingForm(false);
+    }
+  };
+
   // Admin logout handler
   const handleAdminLogoutClick = async () => {
     try {
@@ -889,7 +958,7 @@ export default function App() {
       {currentMode === "gallery" && (
         <main className="pt-16 pb-24 min-h-screen">
           
-          {/* TAB 1: HOME (Full Screen 2-Column Masonry Image Grid) */}
+          {/* TAB 1: HOME (Full Screen Multi-Column Masonry Image Grid) */}
           {bottomNavTab === "home" && (
             <div className="px-1 sm:px-2 max-w-7xl mx-auto">
               {filteredPrompts.length === 0 ? (
@@ -900,22 +969,22 @@ export default function App() {
                       setSelectedCategory("General");
                       setSelectedSortMode("For You");
                     }}
-                    className="mt-4 px-4 py-2 bg-[#e07a30] text-white text-xs font-bold rounded-full"
+                    className="mt-4 px-4 py-2 bg-[#e07a30] text-white text-xs font-bold rounded-full cursor-pointer"
                   >
                     Reset Filters
                   </button>
                 </div>
               ) : (
-                /* 2-Column Masonry Image Grid
+                /* Multi-Column Masonry Image Grid (3-4 Columns)
                    CRITICAL REQUIREMENT: "Images fill the entire card — no text, no buttons visible on the cards at all." */
-                <div className="columns-2 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">
+                <div className="columns-3 sm:columns-3 md:columns-4 lg:columns-4 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">
                   {filteredPrompts.map((prompt) => (
                     <motion.div
                       key={prompt.id}
                       layoutId={`card-${prompt.id}`}
                       onClick={() => handleOpenPromptDetail(prompt)}
                       whileTap={{ scale: 0.98 }}
-                      className="break-inside-avoid rounded-lg sm:rounded-xl overflow-hidden relative group cursor-pointer bg-black shadow-md transition-transform duration-200"
+                      className="break-inside-avoid rounded-lg sm:rounded-xl overflow-hidden relative group cursor-pointer bg-black shadow-md transition-transform duration-200 hover:scale-[1.02]"
                     >
                       {/* Image ONLY - No text or buttons visible on card */}
                       <img 
@@ -931,23 +1000,23 @@ export default function App() {
             </div>
           )}
 
-          {/* TAB 2: SEARCH SCREEN */}
+          {/* TAB 2: SEARCH SCREEN (Full Screen Desktop Grid) */}
           {bottomNavTab === "search" && (
-            <div className="px-3 pt-2 max-w-md mx-auto">
+            <div className="px-1 sm:px-2 max-w-7xl mx-auto">
               {/* Search Bar */}
-              <div className="relative mb-4">
-                <Search className="w-4 h-4 text-white/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <div className="relative mb-4 max-w-2xl mx-auto px-2">
+                <Search className="w-4 h-4 text-white/50 absolute left-5 top-1/2 -translate-y-1/2" />
                 <input 
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search prompts, categories, tags..."
-                  className="w-full bg-white/10 border border-white/15 rounded-full pl-10 pr-4 py-2.5 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#e07a30]"
+                  className="w-full bg-white/10 border border-white/15 rounded-full pl-11 pr-4 py-2.5 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#e07a30]"
                 />
                 {searchQuery && (
                   <button 
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
+                    className="absolute right-5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -955,11 +1024,11 @@ export default function App() {
               </div>
 
               {/* Category Pills */}
-              <div className="flex gap-1.5 overflow-x-auto pb-3 scrollbar-none mb-4">
+              <div className="flex gap-1.5 overflow-x-auto pb-3 scrollbar-none mb-4 justify-start sm:justify-center px-2">
                 <button
                   onClick={() => setSearchCategory("All")}
-                  className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors ${
-                    searchCategory === "All" ? "bg-[#e07a30] text-white" : "bg-white/10 text-white/70"
+                  className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    searchCategory === "All" ? "bg-[#e07a30] text-white" : "bg-white/10 text-white/70 hover:bg-white/20"
                   }`}
                 >
                   All
@@ -968,8 +1037,8 @@ export default function App() {
                   <button
                     key={cat}
                     onClick={() => setSearchCategory(cat)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors ${
-                      searchCategory === cat ? "bg-[#e07a30] text-white" : "bg-white/10 text-white/70"
+                    className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      searchCategory === cat ? "bg-[#e07a30] text-white" : "bg-white/10 text-white/70 hover:bg-white/20"
                     }`}
                   >
                     {cat}
@@ -978,7 +1047,7 @@ export default function App() {
               </div>
 
               {/* Search Results Grid */}
-              <div className="columns-2 gap-1.5 space-y-1.5">
+              <div className="columns-3 sm:columns-3 md:columns-4 lg:columns-4 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">
                 {prompts.filter(p => {
                   if (!p.isLive) return false;
                   if (searchCategory !== "All" && p.category.toLowerCase() !== searchCategory.toLowerCase()) return false;
@@ -991,7 +1060,7 @@ export default function App() {
                   <div
                     key={prompt.id}
                     onClick={() => handleOpenPromptDetail(prompt)}
-                    className="break-inside-avoid rounded-lg overflow-hidden relative cursor-pointer group bg-black"
+                    className="break-inside-avoid rounded-lg sm:rounded-xl overflow-hidden relative cursor-pointer group bg-black shadow-md transition-transform duration-200 hover:scale-[1.02]"
                   >
                     <img 
                       src={prompt.imageUrl} 
@@ -1005,27 +1074,27 @@ export default function App() {
             </div>
           )}
 
-          {/* TAB 3: COLLECTIONS / FAVORITES */}
+          {/* TAB 3: COLLECTIONS / FAVORITES (Full Screen Desktop Grid) */}
           {bottomNavTab === "collections" && (
-            <div className="px-3 pt-2 max-w-md mx-auto">
+            <div className="px-1 sm:px-2 max-w-7xl mx-auto">
               <div className="mb-4 text-center">
                 <h2 className="font-bold text-lg text-white">Your Collections</h2>
                 <p className="text-xs text-white/60">Liked and saved prompts ({likedPromptIds.length})</p>
               </div>
 
               {likedPromptIds.length === 0 ? (
-                <div className="text-center py-16 px-4 bg-white/5 rounded-2xl border border-white/10">
+                <div className="text-center py-16 px-4 bg-white/5 rounded-2xl border border-white/10 max-w-md mx-auto">
                   <Bookmark className="w-8 h-8 text-white/30 mx-auto mb-2" />
                   <p className="text-xs text-white/60">No saved prompts yet.</p>
                   <p className="text-[11px] text-white/40 mt-1">Tap any card and hit the heart icon to save!</p>
                 </div>
               ) : (
-                <div className="columns-2 gap-1.5 space-y-1.5">
+                <div className="columns-3 sm:columns-3 md:columns-4 lg:columns-4 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">
                   {prompts.filter(p => likedPromptIds.includes(p.id)).map(prompt => (
                     <div
                       key={prompt.id}
                       onClick={() => handleOpenPromptDetail(prompt)}
-                      className="break-inside-avoid rounded-lg overflow-hidden relative cursor-pointer group bg-black"
+                      className="break-inside-avoid rounded-lg sm:rounded-xl overflow-hidden relative cursor-pointer group bg-black shadow-md transition-transform duration-200 hover:scale-[1.02]"
                     >
                       <img 
                         src={prompt.imageUrl} 
@@ -1042,7 +1111,7 @@ export default function App() {
 
           {/* TAB 4: PROFILE & ADMIN LINK */}
           {bottomNavTab === "profile" && (
-            <div className="px-4 pt-4 max-w-md mx-auto">
+            <div className="px-4 pt-4 max-w-xl mx-auto">
               {/* User Profile Card */}
               <div className="bg-[#0e333d]/80 border border-white/15 rounded-2xl p-6 text-center backdrop-blur-md shadow-xl mb-6">
                 <div className="w-16 h-16 bg-[#e07a30] text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-3 shadow-lg">
@@ -1395,51 +1464,253 @@ export default function App() {
 
       {currentMode === "admin" && (
         <div className="pt-20 pb-24 px-4 max-w-4xl mx-auto min-h-screen">
+          {/* Header */}
           <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
             <div>
-              <h1 className="font-bold text-2xl text-white">Sahara Admin Dashboard</h1>
+              <h1 className="font-bold text-2xl text-white flex items-center gap-2">
+                <Plus className="w-6 h-6 text-[#e07a30]" />
+                Sahara Admin Portal
+              </h1>
               <p className="text-xs text-white/60 mt-0.5">Logged in as {adminUserEmail}</p>
             </div>
             <div className="flex gap-2">
               <button 
                 onClick={() => setCurrentMode("gallery")}
-                className="px-3.5 py-2 bg-white/10 hover:bg-white/15 rounded-xl text-xs font-semibold text-white transition-colors"
+                className="px-3.5 py-2 bg-white/10 hover:bg-white/15 rounded-xl text-xs font-semibold text-white transition-colors cursor-pointer"
               >
                 View Gallery
               </button>
               <button 
                 onClick={handleAdminLogoutClick}
-                className="px-3.5 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-200 rounded-xl text-xs font-semibold transition-colors"
+                className="px-3.5 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-200 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
               >
                 Sign Out
               </button>
             </div>
           </div>
 
-          <div className="bg-[#0e333d]/80 border border-white/15 rounded-2xl p-4 mb-6">
-            <h3 className="font-bold text-sm text-white mb-2">Manage Prompts ({prompts.length})</h3>
-            <div className="space-y-2 max-h-96 overflow-y-auto">
-              {prompts.map(p => (
-                <div key={p.id} className="p-3 bg-black/40 border border-white/10 rounded-xl flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-3">
-                    <img src={p.imageUrl} alt={p.title} className="w-10 h-10 object-cover rounded-lg" />
+          {/* 1. Upload Picture & Add New Prompt Form */}
+          <div className="bg-[#0e333d]/80 border border-white/15 rounded-2xl p-5 mb-8 shadow-2xl backdrop-blur-md">
+            <div className="flex items-center justify-between mb-4 border-b border-white/10 pb-3">
+              <h3 className="font-bold text-base text-white flex items-center gap-2">
+                <Upload className="w-5 h-5 text-[#e07a30]" />
+                <span>{formId ? "Edit Prompt" : "Upload Picture & Add New Prompt"}</span>
+              </h3>
+              {formId && (
+                <button 
+                  onClick={() => {
+                    setFormId(null);
+                    setFormTitle("");
+                    setFormPromptText("");
+                    setFormNegativePrompt("");
+                    setFormCategory("General");
+                    setFormImageUrl("");
+                    setFormImageFile(null);
+                    setFormImagePreview("");
+                  }}
+                  className="text-xs text-white/60 hover:text-white underline cursor-pointer"
+                >
+                  Cancel Edit
+                </button>
+              )}
+            </div>
+
+            <form onSubmit={handleAdminSubmitNewPrompt} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Title */}
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-white/70 mb-1">
+                    Prompt Title *
+                  </label>
+                  <input 
+                    type="text"
+                    value={formTitle}
+                    onChange={(e) => setFormTitle(e.target.value)}
+                    placeholder="e.g. Cyberpunk Samurai in Rain"
+                    className="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#e07a30]"
+                    required
+                  />
+                </div>
+
+                {/* Category */}
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-white/70 mb-1">
+                    Category *
+                  </label>
+                  <select 
+                    value={formCategory}
+                    onChange={(e) => setFormCategory(e.target.value)}
+                    className="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#e07a30]"
+                  >
+                    <option value="General">General</option>
+                    <option value="Realistic Portrait">Realistic Portrait</option>
+                    <option value="Cinematic">Cinematic</option>
+                    <option value="Photography">Photography</option>
+                    <option value="Anime & Cartoon">Anime & Cartoon</option>
+                    <option value="Architecture">Architecture</option>
+                    <option value="3D & Render">3D & Render</option>
+                    <option value="Dark & Cyberpunk">Dark & Cyberpunk</option>
+                    <option value="Fantasy & Sci-Fi">Fantasy & Sci-Fi</option>
+                    <option value="Logo & Graphic Design">Logo & Graphic Design</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Prompt Text */}
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-white/70 mb-1">
+                  Prompt Text *
+                </label>
+                <textarea 
+                  rows={3}
+                  value={formPromptText}
+                  onChange={(e) => setFormPromptText(e.target.value)}
+                  placeholder="Paste the full AI prompt here..."
+                  className="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#e07a30]"
+                  required
+                />
+              </div>
+
+              {/* Negative Prompt */}
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-white/70 mb-1">
+                  Negative Prompt (Optional)
+                </label>
+                <input 
+                  type="text"
+                  value={formNegativePrompt}
+                  onChange={(e) => setFormNegativePrompt(e.target.value)}
+                  placeholder="blurry, bad anatomy, low quality..."
+                  className="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#e07a30]"
+                />
+              </div>
+
+              {/* Image Upload & URL Section */}
+              <div className="bg-black/30 border border-white/10 rounded-xl p-4 space-y-3">
+                <label className="block text-[11px] font-bold uppercase text-[#e07a30] mb-1 flex items-center gap-1.5">
+                  <ImageIcon className="w-4 h-4" />
+                  <span>Picture Source (Upload File or Enter Direct Image URL) *</span>
+                </label>
+
+                <div className="flex flex-col sm:flex-row gap-3 items-center">
+                  {/* File Upload Button */}
+                  <label className="w-full sm:w-auto px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-semibold text-white flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                    <Upload className="w-4 h-4 text-[#e07a30]" />
+                    <span>Choose Image File</span>
+                    <input 
+                      type="file" 
+                      accept="image/*" 
+                      onChange={handleImageFileChange} 
+                      className="hidden" 
+                    />
+                  </label>
+
+                  <span className="text-xs text-white/40 font-bold">OR</span>
+
+                  {/* Direct Image URL */}
+                  <input 
+                    type="url"
+                    value={formImageUrl}
+                    onChange={(e) => {
+                      setFormImageUrl(e.target.value);
+                      if (e.target.value.trim()) setFormImagePreview(e.target.value.trim());
+                    }}
+                    placeholder="https://i.ibb.co/... or https://i.imgur.com/..."
+                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#e07a30]"
+                  />
+                </div>
+
+                {/* Live Image Preview */}
+                {(formImagePreview || formImageUrl) && (
+                  <div className="mt-2 flex items-center gap-3 bg-black/40 p-2.5 rounded-xl border border-white/10">
+                    <img 
+                      src={formImagePreview || formImageUrl} 
+                      alt="Preview" 
+                      className="w-16 h-16 object-cover rounded-lg border border-white/20" 
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = ART_IMAGES[0];
+                      }}
+                    />
                     <div>
-                      <p className="font-bold text-white">{p.title}</p>
-                      <p className="text-[10px] text-white/50">{p.category} • {p.likes} likes • {p.copiedCount} copies</p>
+                      <p className="text-xs font-bold text-white">Image Preview Ready</p>
+                      <p className="text-[10px] text-white/50">This image will be displayed on the gallery card.</p>
                     </div>
                   </div>
-                  <button 
-                    onClick={async () => {
-                      setPrompts(prev => prev.filter(item => item.id !== p.id));
-                      triggerToast(`Deleted "${p.title}"`);
-                      if (isSupabaseActive()) {
-                        await deletePromptFromSupabase(p.id);
-                      }
-                    }}
-                    className="p-2 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                )}
+              </div>
+
+              {/* Submit Button */}
+              <button
+                type="submit"
+                disabled={isSavingForm}
+                className="w-full py-3 bg-[#e07a30] hover:bg-[#d06920] text-white font-bold text-xs rounded-xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
+              >
+                {isSavingForm ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <>
+                    <Check className="w-4 h-4" />
+                    <span>{formId ? "Update Prompt" : "Publish Prompt to Gallery"}</span>
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+
+          {/* 2. Manage Existing Prompts List */}
+          <div className="bg-[#0e333d]/80 border border-white/15 rounded-2xl p-5 shadow-2xl backdrop-blur-md">
+            <h3 className="font-bold text-sm text-white mb-3 flex items-center justify-between">
+              <span>Manage Existing Prompts ({prompts.length})</span>
+              <span className="text-[10px] text-white/50 font-normal">Click edit to modify any prompt</span>
+            </h3>
+
+            <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+              {prompts.map(p => (
+                <div key={p.id} className="p-3 bg-black/40 border border-white/10 hover:border-white/20 rounded-xl flex items-center justify-between text-xs transition-colors">
+                  <div className="flex items-center gap-3">
+                    <img src={p.imageUrl} alt={p.title} className="w-12 h-12 object-cover rounded-lg border border-white/10" />
+                    <div>
+                      <p className="font-bold text-white">{p.title}</p>
+                      <p className="text-[10px] text-white/50 line-clamp-1">{p.category} • {p.model} • {p.likes} likes</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    {/* Edit Button */}
+                    <button 
+                      onClick={() => {
+                        setFormId(p.id);
+                        setFormTitle(p.title);
+                        setFormPromptText(p.promptText);
+                        setFormNegativePrompt(p.negativePrompt || "");
+                        setFormCategory(p.category || "General");
+                        setFormModel(p.model || "Midjourney v6");
+                        setFormImageUrl(p.imageUrl);
+                        setFormImagePreview(p.imageUrl);
+                        triggerToast(`Editing "${p.title}"`);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                      title="Edit Prompt"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+
+                    {/* Delete Button */}
+                    <button 
+                      onClick={async () => {
+                        setPrompts(prev => prev.filter(item => item.id !== p.id));
+                        triggerToast(`Deleted "${p.title}"`);
+                        if (isSupabaseActive()) {
+                          await deletePromptFromSupabase(p.id);
+                        }
+                      }}
+                      className="p-2 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors cursor-pointer"
+                      title="Delete Prompt"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
