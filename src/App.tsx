@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { 
   Home,
   Search, 
@@ -494,8 +494,20 @@ export default function App() {
     }
   };
 
+  // Haptic feedback helper for mobile touch responsiveness
+  const triggerHaptic = (pattern: number | number[] = 10) => {
+    if (typeof window !== "undefined" && "navigator" in window && "vibrate" in navigator) {
+      try {
+        navigator.vibrate(pattern);
+      } catch (e) {
+        // ignore if vibration unsupported or disabled
+      }
+    }
+  };
+
   // Copy prompt handler
   const handleCopyPrompt = (prompt: Prompt) => {
+    triggerHaptic([15, 30]);
     const success = copyToClipboard(prompt.promptText);
     if (!success) {
       triggerToast("Please copy the prompt text manually.");
@@ -525,6 +537,7 @@ export default function App() {
   const handleLikePrompt = (promptId: string, title: string) => {
     const isLiked = likedPromptIds.includes(promptId);
     if (isLiked) {
+      triggerHaptic(10);
       setLikedPromptIds(prev => prev.filter(id => id !== promptId));
       setPrompts(prev => prev.map(p => p.id === promptId ? { ...p, likes: Math.max(0, p.likes - 1) } : p));
       if (selectedPrompt && selectedPrompt.id === promptId) {
@@ -532,6 +545,7 @@ export default function App() {
       }
       triggerToast(`Removed "${title}" from favorites.`);
     } else {
+      triggerHaptic([15, 40, 20]);
       setLikedPromptIds(prev => [...prev, promptId]);
       setPrompts(prev => prev.map(p => p.id === promptId ? { ...p, likes: p.likes + 1 } : p));
       if (selectedPrompt && selectedPrompt.id === promptId) {
@@ -547,6 +561,7 @@ export default function App() {
 
   // Open detail popup
   const handleOpenPromptDetail = (prompt: Prompt) => {
+    triggerHaptic(8);
     setSelectedPrompt(prompt);
     setPrompts(prev => prev.map(p => p.id === prompt.id ? { ...p, views: p.views + 1 } : p));
     if (isSupabaseActive()) {
@@ -556,6 +571,7 @@ export default function App() {
 
   // Download image handler
   const handleDownloadImage = (prompt: Prompt) => {
+    triggerHaptic(15);
     setDownloadingId(prompt.id);
     triggerToast(`Downloading high-res image...`);
     
@@ -802,24 +818,42 @@ export default function App() {
   const categoriesList = ["General", "Photorealistic", "Cyberpunk", "Cinematic", "Abstract", "Anime", "Architecture", "Fantasy", "3D Render"];
   const sortModesList = ["For You", "Trending", "Recent", "Most Liked", "Featured"];
 
-  const filteredPrompts = prompts.filter(prompt => {
-    if (!prompt.isLive) return false;
-    if (selectedCategory !== "General" && selectedCategory !== "All") {
-      if (prompt.category.toLowerCase() !== selectedCategory.toLowerCase()) return false;
-    }
-    return true;
-  }).sort((a, b) => {
-    if (selectedSortMode === "Trending" || selectedSortMode === "Most Liked") {
-      return b.likes - a.likes;
-    }
-    if (selectedSortMode === "Recent") {
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    }
-    if (selectedSortMode === "Featured") {
-      return b.copiedCount - a.copiedCount;
-    }
-    return 0; // Default "For You"
-  });
+  const filteredPrompts = useMemo(() => {
+    return prompts.filter(prompt => {
+      if (!prompt.isLive) return false;
+      if (selectedCategory !== "General" && selectedCategory !== "All") {
+        if (prompt.category.toLowerCase() !== selectedCategory.toLowerCase()) return false;
+      }
+      return true;
+    }).sort((a, b) => {
+      if (selectedSortMode === "Trending" || selectedSortMode === "Most Liked") {
+        return b.likes - a.likes;
+      }
+      if (selectedSortMode === "Recent") {
+        return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+      }
+      if (selectedSortMode === "Featured") {
+        return b.copiedCount - a.copiedCount;
+      }
+      return 0; // Default "For You"
+    });
+  }, [prompts, selectedCategory, selectedSortMode]);
+
+  const searchedPrompts = useMemo(() => {
+    return prompts.filter(p => {
+      if (!p.isLive) return false;
+      if (searchCategory !== "All" && p.category.toLowerCase() !== searchCategory.toLowerCase()) return false;
+      if (!searchQuery.trim()) return true;
+      const q = searchQuery.toLowerCase().trim();
+      return p.title.toLowerCase().includes(q) || 
+             p.promptText.toLowerCase().includes(q) || 
+             p.tags.some(t => t.toLowerCase().includes(q));
+    });
+  }, [prompts, searchCategory, searchQuery]);
+
+  const likedPrompts = useMemo(() => {
+    return prompts.filter(p => p.isLive && likedPromptIds.includes(p.id));
+  }, [prompts, likedPromptIds]);
 
   return (
     <div className="min-h-screen bg-[#0e2e38] text-white font-sans relative overflow-x-hidden select-none pb-20">
@@ -984,17 +1018,17 @@ export default function App() {
                   {filteredPrompts.map((prompt) => (
                     <motion.div
                       key={prompt.id}
-                      layoutId={`card-${prompt.id}`}
                       onClick={() => handleOpenPromptDetail(prompt)}
                       whileTap={{ scale: 0.98 }}
-                      className="break-inside-avoid rounded-lg sm:rounded-xl overflow-hidden relative group cursor-pointer bg-black shadow-md transition-transform duration-200 hover:scale-[1.02]"
+                      className="break-inside-avoid rounded-lg sm:rounded-xl overflow-hidden relative group cursor-pointer bg-black shadow-md transition-transform duration-200 hover:scale-[1.02] transform-gpu will-change-transform"
                     >
                       {/* Image ONLY - No text or buttons visible on card */}
                       <img 
                         src={prompt.imageUrl} 
                         alt={prompt.title} 
-                        className="w-full h-auto object-cover block transition-transform duration-300 group-hover:scale-[1.02]"
+                        className="w-full h-auto object-cover block transition-transform duration-300 group-hover:scale-105"
                         loading="lazy"
+                        decoding="async"
                       />
                     </motion.div>
                   ))}
@@ -1051,25 +1085,18 @@ export default function App() {
 
               {/* Search Results Grid */}
               <div className="columns-3 sm:columns-3 md:columns-4 lg:columns-4 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">
-                {prompts.filter(p => {
-                  if (!p.isLive) return false;
-                  if (searchCategory !== "All" && p.category.toLowerCase() !== searchCategory.toLowerCase()) return false;
-                  if (!searchQuery) return true;
-                  const q = searchQuery.toLowerCase();
-                  return p.title.toLowerCase().includes(q) || 
-                         p.promptText.toLowerCase().includes(q) || 
-                         p.tags.some(t => t.toLowerCase().includes(q));
-                }).map(prompt => (
+                {searchedPrompts.map(prompt => (
                   <div
                     key={prompt.id}
                     onClick={() => handleOpenPromptDetail(prompt)}
-                    className="break-inside-avoid rounded-lg sm:rounded-xl overflow-hidden relative cursor-pointer group bg-black shadow-md transition-transform duration-200 hover:scale-[1.02]"
+                    className="break-inside-avoid rounded-lg sm:rounded-xl overflow-hidden relative cursor-pointer group bg-black shadow-md transition-transform duration-200 hover:scale-[1.02] transform-gpu will-change-transform"
                   >
                     <img 
                       src={prompt.imageUrl} 
                       alt={prompt.title} 
-                      className="w-full h-auto object-cover block group-hover:scale-102 transition-transform"
+                      className="w-full h-auto object-cover block group-hover:scale-105 transition-transform duration-300"
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                 ))}
@@ -1085,7 +1112,7 @@ export default function App() {
                 <p className="text-xs text-white/60">Liked and saved prompts ({likedPromptIds.length})</p>
               </div>
 
-              {likedPromptIds.length === 0 ? (
+              {likedPrompts.length === 0 ? (
                 <div className="text-center py-16 px-4 bg-white/5 rounded-2xl border border-white/10 max-w-md mx-auto">
                   <Bookmark className="w-8 h-8 text-white/30 mx-auto mb-2" />
                   <p className="text-xs text-white/60">No saved prompts yet.</p>
@@ -1093,17 +1120,18 @@ export default function App() {
                 </div>
               ) : (
                 <div className="columns-3 sm:columns-3 md:columns-4 lg:columns-4 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">
-                  {prompts.filter(p => likedPromptIds.includes(p.id)).map(prompt => (
+                  {likedPrompts.map(prompt => (
                     <div
                       key={prompt.id}
                       onClick={() => handleOpenPromptDetail(prompt)}
-                      className="break-inside-avoid rounded-lg sm:rounded-xl overflow-hidden relative cursor-pointer group bg-black shadow-md transition-transform duration-200 hover:scale-[1.02]"
+                      className="break-inside-avoid rounded-lg sm:rounded-xl overflow-hidden relative cursor-pointer group bg-black shadow-md transition-transform duration-200 hover:scale-[1.02] transform-gpu will-change-transform"
                     >
                       <img 
                         src={prompt.imageUrl} 
                         alt={prompt.title} 
-                        className="w-full h-auto object-cover block group-hover:scale-102 transition-transform"
+                        className="w-full h-auto object-cover block group-hover:scale-105 transition-transform duration-300"
                         loading="lazy"
+                        decoding="async"
                       />
                     </div>
                   ))}
@@ -1730,63 +1758,106 @@ export default function App() {
       )}
 
       {/* =========================================================================
-          BOTTOM NAVIGATION BAR: 5 Icons only, no labels except active tab
+          BOTTOM NAVIGATION BAR: 5 Icons with active tab pill & haptics
           Home, Search, + (orange filled circle), Collections, Profile
           ========================================================================= */}
       {currentMode === "gallery" && (
-        <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#0e333d]/95 backdrop-blur-xl border-t border-white/15 py-2 px-6 shadow-2xl">
+        <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#0e333d]/90 backdrop-blur-2xl border-t border-white/15 py-1.5 px-4 sm:px-6 shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
           <div className="max-w-md mx-auto flex items-center justify-around relative">
             
             {/* 1. Home Icon */}
             <button
-              onClick={() => setBottomNavTab("home")}
-              className={`flex flex-col items-center gap-1 transition-transform active:scale-90 cursor-pointer ${
+              onClick={() => {
+                triggerHaptic(8);
+                setBottomNavTab("home");
+              }}
+              className={`relative flex flex-col items-center gap-0.5 py-1 px-3 transition-all cursor-pointer active:scale-90 ${
                 bottomNavTab === "home" ? "text-[#e07a30]" : "text-white/60 hover:text-white"
               }`}
             >
-              <Home className="w-5 h-5 stroke-[2.2]" />
-              {bottomNavTab === "home" && <span className="text-[9px] font-bold">Home</span>}
+              {bottomNavTab === "home" && (
+                <motion.div
+                  layoutId="activeBottomTabPill"
+                  className="absolute inset-0 bg-white/10 rounded-2xl border border-[#e07a30]/30 shadow-inner"
+                  transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                />
+              )}
+              <Home className="w-5 h-5 stroke-[2.2] relative z-10" />
+              {bottomNavTab === "home" && <span className="text-[9px] font-bold relative z-10">Home</span>}
             </button>
 
             {/* 2. Search Icon */}
             <button
-              onClick={() => setBottomNavTab("search")}
-              className={`flex flex-col items-center gap-1 transition-transform active:scale-90 cursor-pointer ${
+              onClick={() => {
+                triggerHaptic(8);
+                setBottomNavTab("search");
+              }}
+              className={`relative flex flex-col items-center gap-0.5 py-1 px-3 transition-all cursor-pointer active:scale-90 ${
                 bottomNavTab === "search" ? "text-[#e07a30]" : "text-white/60 hover:text-white"
               }`}
             >
-              <Search className="w-5 h-5 stroke-[2.2]" />
-              {bottomNavTab === "search" && <span className="text-[9px] font-bold">Search</span>}
+              {bottomNavTab === "search" && (
+                <motion.div
+                  layoutId="activeBottomTabPill"
+                  className="absolute inset-0 bg-white/10 rounded-2xl border border-[#e07a30]/30 shadow-inner"
+                  transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                />
+              )}
+              <Search className="w-5 h-5 stroke-[2.2] relative z-10" />
+              {bottomNavTab === "search" && <span className="text-[9px] font-bold relative z-10">Search</span>}
             </button>
 
             {/* 3. Central Orange + Circle (Create/Generate) */}
             <button
-              onClick={() => setShowAiModal(true)}
-              className="w-12 h-12 bg-[#e07a30] hover:bg-[#d06920] text-white rounded-full flex items-center justify-center shadow-[0_4px_15px_rgba(224,122,48,0.5)] transform -translate-y-2 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              onClick={() => {
+                triggerHaptic(15);
+                setShowAiModal(true);
+              }}
+              className="w-12 h-12 bg-[#e07a30] hover:bg-[#d06920] text-white rounded-full flex items-center justify-center shadow-[0_4px_20px_rgba(224,122,48,0.5)] transform -translate-y-2.5 hover:scale-105 active:scale-95 transition-all cursor-pointer"
             >
               <Plus className="w-6 h-6 stroke-[2.8]" />
             </button>
 
             {/* 4. Collections Icon */}
             <button
-              onClick={() => setBottomNavTab("collections")}
-              className={`flex flex-col items-center gap-1 transition-transform active:scale-90 cursor-pointer ${
+              onClick={() => {
+                triggerHaptic(8);
+                setBottomNavTab("collections");
+              }}
+              className={`relative flex flex-col items-center gap-0.5 py-1 px-3 transition-all cursor-pointer active:scale-90 ${
                 bottomNavTab === "collections" ? "text-[#e07a30]" : "text-white/60 hover:text-white"
               }`}
             >
-              <Bookmark className="w-5 h-5 stroke-[2.2]" />
-              {bottomNavTab === "collections" && <span className="text-[9px] font-bold">Saved</span>}
+              {bottomNavTab === "collections" && (
+                <motion.div
+                  layoutId="activeBottomTabPill"
+                  className="absolute inset-0 bg-white/10 rounded-2xl border border-[#e07a30]/30 shadow-inner"
+                  transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                />
+              )}
+              <Bookmark className="w-5 h-5 stroke-[2.2] relative z-10" />
+              {bottomNavTab === "collections" && <span className="text-[9px] font-bold relative z-10">Saved</span>}
             </button>
 
             {/* 5. Profile / Admin Icon */}
             <button
-              onClick={() => setBottomNavTab("profile")}
-              className={`flex flex-col items-center gap-1 transition-transform active:scale-90 cursor-pointer ${
+              onClick={() => {
+                triggerHaptic(8);
+                setBottomNavTab("profile");
+              }}
+              className={`relative flex flex-col items-center gap-0.5 py-1 px-3 transition-all cursor-pointer active:scale-90 ${
                 bottomNavTab === "profile" ? "text-[#e07a30]" : "text-white/60 hover:text-white"
               }`}
             >
-              <User className="w-5 h-5 stroke-[2.2]" />
-              {bottomNavTab === "profile" && <span className="text-[9px] font-bold">Profile</span>}
+              {bottomNavTab === "profile" && (
+                <motion.div
+                  layoutId="activeBottomTabPill"
+                  className="absolute inset-0 bg-white/10 rounded-2xl border border-[#e07a30]/30 shadow-inner"
+                  transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                />
+              )}
+              <User className="w-5 h-5 stroke-[2.2] relative z-10" />
+              {bottomNavTab === "profile" && <span className="text-[9px] font-bold relative z-10">Profile</span>}
             </button>
 
           </div>
