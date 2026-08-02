@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/generate-prompt",
+      "destination": "/api/generate-prompt"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
