@@ -96,11 +96,6 @@ async function initServer() {
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
-        hmr: {
-          protocol: "ws",
-          host: "localhost",
-          port: PORT,
-        },
       },
       appType: "spa",
     });
