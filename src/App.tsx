@@ -89,9 +89,9 @@ export default function App() {
   const [likedPromptIds, setLikedPromptIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem("sahara_liked_ids");
-      return saved ? JSON.parse(saved) : ["p1", "p2"];
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return ["p1", "p2"];
+      return [];
     }
   });
 
@@ -240,6 +240,26 @@ export default function App() {
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, [isAdminLoggedIn, isVerifyingSession]);
 
+  // Helper to identify stock sample prompts that should be removed
+  const isSamplePrompt = (p: Prompt) => {
+    const SAMPLE_PROMPT_IDS = new Set(["p0", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"]);
+    const SAMPLE_TITLES = new Set([
+      "vector comic avatar & mystic knot",
+      "golden hour nomad sanctuary",
+      "cyberpunk sahara oracle",
+      "emerald glass botanical pavilion",
+      "solarpunk desert oasis oasis",
+      "ethereal sand dune portal",
+      "minimalist terracotta villa",
+      "amber hologram warrior",
+      "bioluminescent desert night"
+    ]);
+    if (SAMPLE_PROMPT_IDS.has(p.id)) return true;
+    if (p.title && SAMPLE_TITLES.has(p.title.toLowerCase().trim())) return true;
+    if (p.imageUrl && (p.imageUrl.includes("aida-public/AB6AXu") || p.imageUrl.includes("i.ibb.co/N6Q9c0gc"))) return true;
+    return false;
+  };
+
   // Persistent helper to manually/automatically refresh prompts from Supabase
   const refreshPrompts = async () => {
     if (!isSupabaseActive()) {
@@ -254,7 +274,18 @@ export default function App() {
         console.warn("Supabase prompts query failed:", error);
         setDbErrorMsg(error.message || JSON.stringify(error));
       } else {
-        setPrompts(data || []);
+        const rawPrompts = data || [];
+        const userOnlyPrompts = rawPrompts.filter(p => !isSamplePrompt(p));
+        
+        // Asynchronously delete sample prompts from Supabase database to clean it permanently
+        const samplePrompts = rawPrompts.filter(p => isSamplePrompt(p));
+        if (samplePrompts.length > 0) {
+          samplePrompts.forEach(sp => {
+            deletePromptFromSupabase(sp.id).catch(err => console.warn("Failed to delete sample prompt from DB:", err));
+          });
+        }
+
+        setPrompts(userOnlyPrompts);
       }
     } catch (err: any) {
       console.error("Failed to sync prompts with Supabase:", err);
