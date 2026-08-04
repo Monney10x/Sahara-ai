@@ -958,23 +958,20 @@ export default function App() {
               </AnimatePresence>
             </div>
 
-            {/* Quick Admin Upload Button */}
-            <button
-              onClick={() => {
-                triggerHaptic(10);
-                if (isAdminLoggedIn) {
+            {/* Quick Admin Upload Button (Only if logged in as Admin) */}
+            {isAdminLoggedIn && (
+              <button
+                onClick={() => {
+                  triggerHaptic(10);
                   setCurrentMode("admin");
-                } else {
-                  setCurrentMode("admin-login");
-                  window.location.hash = "#/admin/login";
-                }
-              }}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#e07a30]/20 hover:bg-[#e07a30]/30 active:scale-95 border border-[#e07a30]/40 rounded-full text-[#e07a30] text-xs font-bold transition-all cursor-pointer shadow-sm"
-              title="Upload Image & Prompt (Admin)"
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span className="text-[11px]">Upload</span>
-            </button>
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-[#e07a30]/20 hover:bg-[#e07a30]/30 active:scale-95 border border-[#e07a30]/40 rounded-full text-[#e07a30] text-xs font-bold transition-all cursor-pointer shadow-sm"
+                title="Upload Image & Prompt (Admin)"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span className="text-[11px]">Upload</span>
+              </button>
+            )}
 
           </div>
         </header>
@@ -1030,9 +1027,7 @@ export default function App() {
                   </button>
                 </div>
               ) : (
-                /* Multi-Column Masonry Image Grid (3-4 Columns)
-                   CRITICAL REQUIREMENT: "Images fill the entire card — no text, no buttons visible on the cards at all." */
-                <div className="columns-3 sm:columns-3 md:columns-4 lg:columns-4 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">
+                <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-4 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">
                   {filteredPrompts.map((prompt) => (
                     <motion.div
                       key={prompt.id}
@@ -1102,7 +1097,7 @@ export default function App() {
               </div>
 
               {/* Search Results Grid */}
-              <div className="columns-3 sm:columns-3 md:columns-4 lg:columns-4 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">
+              <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-4 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">
                 {searchedPrompts.map(prompt => (
                   <div
                     key={prompt.id}
@@ -1137,7 +1132,7 @@ export default function App() {
                   <p className="text-[11px] text-white/40 mt-1">Tap any card and hit the heart icon to save!</p>
                 </div>
               ) : (
-                <div className="columns-3 sm:columns-3 md:columns-4 lg:columns-4 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">
+                <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-4 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">
                   {likedPrompts.map(prompt => (
                     <div
                       key={prompt.id}
@@ -1184,21 +1179,18 @@ export default function App() {
 
               {/* Actions & Admin Link */}
               <div className="space-y-3">
-                <button
-                  onClick={() => {
-                    triggerHaptic(10);
-                    if (isAdminLoggedIn) {
+                {isAdminLoggedIn && (
+                  <button
+                    onClick={() => {
+                      triggerHaptic(10);
                       setCurrentMode("admin");
-                    } else {
-                      setCurrentMode("admin-login");
-                      window.location.hash = "#/admin/login";
-                    }
-                  }}
-                  className="w-full py-3.5 px-4 bg-[#e07a30] hover:bg-[#d06920] text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer"
-                >
-                  <Upload className="w-4 h-4" />
-                  <span>Upload Picture & Add Prompt (Admin)</span>
-                </button>
+                    }}
+                    className="w-full py-3.5 px-4 bg-[#e07a30] hover:bg-[#d06920] text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer"
+                  >
+                    <Upload className="w-4 h-4" />
+                    <span>Upload Picture & Add Prompt</span>
+                  </button>
+                )}
 
                 <button
                   onClick={() => setShowAiModal(true)}
@@ -1404,26 +1396,23 @@ export default function App() {
                 Enter your basic photo or artwork idea, and Sahara AI will expand it into a detailed photorealistic prompt.
               </p>
 
-              {/* Direct Upload Shortcut */}
-              <div className="p-3 bg-white/5 border border-white/10 rounded-2xl mb-4 flex items-center justify-between gap-2">
-                <span className="text-[11px] text-white/80 font-medium">Have your own image & prompt?</span>
-                <button 
-                  onClick={() => {
-                    triggerHaptic(10);
-                    setShowAiModal(false);
-                    if (isAdminLoggedIn) {
+              {/* Direct Upload Shortcut (Only for Admin) */}
+              {isAdminLoggedIn && (
+                <div className="p-3 bg-white/5 border border-white/10 rounded-2xl mb-4 flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-white/80 font-medium">Have your own image & prompt?</span>
+                  <button 
+                    onClick={() => {
+                      triggerHaptic(10);
+                      setShowAiModal(false);
                       setCurrentMode("admin");
-                    } else {
-                      setCurrentMode("admin-login");
-                      window.location.hash = "#/admin/login";
-                    }
-                  }}
-                  className="px-3 py-1.5 bg-[#e07a30] hover:bg-[#d06920] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shadow-md"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Upload Image</span>
-                </button>
-              </div>
+                    }}
+                    className="px-3 py-1.5 bg-[#e07a30] hover:bg-[#d06920] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shadow-md"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload Image</span>
+                  </button>
+                </div>
+              )}
 
               <div className="space-y-4">
                 <div>
