@@ -68,199 +68,8 @@ const ART_IMAGES = [
   "https://lh3.googleusercontent.com/aida-public/AB6AXuBpwNkG6VzyREsQZoj6vLNbg-TUm-o83mONEPq8l2lEYUWvi-sm79wm1oeetBdLhEf5AOvHW0P_j0KEJHEI9YymJPJmWebWDGUuT3x_GtPmGuhmj1cH7qWgkDL22z8tV_KVcFQPj-G9npP9LH6H8nIGqgo_rCbfU6npePvqlCHg87uJtOmeDT5ZFcKSQjK_QVtwtb4l6eADcJp7uRzfo42tMUHayRcSgRUnDw51wjpC3WjI70oIvVws"
 ];
 
-// Rich default seed prompts with high quality images across categories
-const DEFAULT_SEED_PROMPTS: Prompt[] = [
-  {
-    id: "p0",
-    title: "Vector Comic Avatar & Mystic Knot",
-    promptText: "Stylish 2D vector comic book illustration of a young handsome man with a short trimmed beard, dark styled hair, wearing a blue vertical striped collared shirt, looking over his shoulder against a half-tone pop-art dot gradient background. Floating above his head is a glowing pink speech bubble containing an intricate white geometric endless knot emblem, clean cell shading, high-contrast digital illustration, 8k resolution",
-    negativePrompt: "blurry, photorealistic skin pores, 3d render, extra hands, distorted face, low quality",
-    category: "Realistic Portrait",
-    model: "Midjourney v6",
-    dimensions: "1:1",
-    sampler: "DPM++ 2M Karras",
-    steps: 40,
-    imageUrl: "https://i.ibb.co/N6Q9c0gc/HFPIe-FCXc-AAM-x9.jpg",
-    views: 3420,
-    likes: 890,
-    copiedCount: 512,
-    isLive: true,
-    tags: ["Vector Art", "Avatar", "Comic Style", "Portrait", "Illustration"],
-    author: "Sahara AI Studio",
-    createdAt: "2026-03-06T10:00:00Z"
-  },
-  {
-    id: "p1",
-    title: "Golden Hour Nomad Sanctuary",
-    promptText: "Breathtaking minimalist desert sanctuary architecture built into terracotta sandstone dunes, glowing warm golden hour sunlight, ethereal atmospheric dust particles, natural limestone textures, photo by Alex Strohl, cinematic composition, 8k resolution, octane render",
-    negativePrompt: "blurry, low contrast, oversaturated, crowds, cars, plastic textures",
-    category: "Architecture",
-    model: "Midjourney v6",
-    dimensions: "16:9",
-    sampler: "DPM++ 2M Karras",
-    steps: 45,
-    imageUrl: ART_IMAGES[0],
-    views: 1284,
-    likes: 342,
-    copiedCount: 189,
-    isLive: true,
-    tags: ["Desert", "Minimalism", "Architecture", "Golden Hour"],
-    author: "Sahara AI Studio",
-    createdAt: "2026-03-01T10:00:00Z"
-  },
-  {
-    id: "p2",
-    title: "Cyberpunk Sahara Oracle",
-    promptText: "Futuristic nomad oracle with glowing golden cybernetic facial markings, wearing layered woven silk and copper armor, neon cyan desert night backdrop, volumetric smoke, ultra detailed portrait, ray traced reflections",
-    negativePrompt: "disfigured, extra limbs, low resolution, bad hands, blurry",
-    category: "Cyberpunk",
-    model: "Midjourney v6",
-    dimensions: "9:16",
-    sampler: "Euler a",
-    steps: 50,
-    imageUrl: ART_IMAGES[1],
-    views: 2150,
-    likes: 620,
-    copiedCount: 410,
-    isLive: true,
-    tags: ["Cyberpunk", "Portrait", "Futuristic", "Neon"],
-    author: "Sahara AI Studio",
-    createdAt: "2026-03-02T12:00:00Z"
-  },
-  {
-    id: "p3",
-    title: "Emerald Glass Botanical Pavilion",
-    promptText: "Futuristic greenhouse pavilion made of smoked glass and bronze steel frames submerged in tropical palm forest, soft morning mist, volumetric golden light, unreal engine 5 render, archdaily photo",
-    negativePrompt: "ugly, cartoon, distorted, noisy, artifacts",
-    category: "Architecture",
-    model: "DALL-E 3",
-    dimensions: "4:3",
-    sampler: "DDIM",
-    steps: 35,
-    imageUrl: ART_IMAGES[2],
-    views: 940,
-    likes: 215,
-    copiedCount: 130,
-    isLive: true,
-    tags: ["Architecture", "Nature", "Glass", "Lush"],
-    author: "Sahara AI Studio",
-    createdAt: "2026-03-03T15:00:00Z"
-  },
-  {
-    id: "p4",
-    title: "Solarpunk Desert Oasis Oasis",
-    promptText: "Vibrant solarpunk city carved inside a lush desert canyon with cascading waterfalls, solar sail roofs, terraced gardens, warm sunlight, photorealistic 8k studio lighting",
-    negativePrompt: "polluted, grey, dark, grainy, low detail",
-    category: "Photorealistic",
-    model: "Flux.1 Dev",
-    dimensions: "16:9",
-    sampler: "DPM++ SDE Karras",
-    steps: 40,
-    imageUrl: ART_IMAGES[3],
-    views: 1840,
-    likes: 512,
-    copiedCount: 320,
-    isLive: true,
-    tags: ["Solarpunk", "Oasis", "Cityscape", "Vibrant"],
-    author: "Sahara AI Studio",
-    createdAt: "2026-03-04T09:30:00Z"
-  },
-  {
-    id: "p5",
-    title: "Ethereal Sand Dune Portal",
-    promptText: "A floating obsidian geometric portal sitting silently over rippling desert sand, glowing golden runes etched into edges, sunset sky with deep purple and amber hues, moody cinematic lighting",
-    negativePrompt: "cluttered, overexposed, bad proportions, watermark",
-    category: "Fantasy",
-    model: "Midjourney v6",
-    dimensions: "1:1",
-    sampler: "Euler a",
-    steps: 38,
-    imageUrl: ART_IMAGES[4],
-    views: 1420,
-    likes: 430,
-    copiedCount: 275,
-    isLive: true,
-    tags: ["Portal", "Minimalist", "Surreal", "Desert"],
-    author: "Sahara AI Studio",
-    createdAt: "2026-03-05T11:15:00Z"
-  },
-  {
-    id: "p6",
-    title: "Minimalist Terracotta Villa",
-    promptText: "Contemporary luxury terracotta villa in Morocco with infinity pool reflecting dune sky, warm beige linen shadows, palm tree silhouettes, vogue living editorial shot",
-    negativePrompt: "busy, overcrowded, harsh shadows, low quality",
-    category: "Architecture",
-    model: "Stable Diffusion XL",
-    dimensions: "4:5",
-    sampler: "DPM++ 2M",
-    steps: 42,
-    imageUrl: ART_IMAGES[5],
-    views: 1650,
-    likes: 488,
-    copiedCount: 310,
-    isLive: true,
-    tags: ["Villa", "Interior", "Luxury", "Terracotta"],
-    author: "Sahara AI Studio",
-    createdAt: "2026-03-06T14:20:00Z"
-  },
-  {
-    id: "p7",
-    title: "Amber Hologram Warrior",
-    promptText: "Cinematic portrait of an ethereal warrior woven from liquid amber light and translucent glass fibers, dark void background, rim light, hyperrealistic 3d texture rendering",
-    negativePrompt: "flat color, low poly, noisy, simple texture",
-    category: "3D Render",
-    model: "Midjourney v6",
-    dimensions: "9:16",
-    sampler: "Euler a",
-    steps: 50,
-    imageUrl: ART_IMAGES[6],
-    views: 2310,
-    likes: 710,
-    copiedCount: 490,
-    isLive: true,
-    tags: ["3D Render", "Hologram", "Amber", "Futuristic"],
-    author: "Sahara AI Studio",
-    createdAt: "2026-03-07T16:00:00Z"
-  },
-  {
-    id: "p8",
-    title: "Bioluminescent Desert Night",
-    promptText: "Surreal desert landscape at midnight where glowing blue and amber flora bloom from sand dunes under a starry Milky Way galaxy, wide angle National Geographic shot",
-    negativePrompt: "daylight, blurry stars, noise, overprocessed",
-    category: "Cinematic",
-    model: "Flux.1 Dev",
-    dimensions: "16:9",
-    sampler: "DPM++ 2M Karras",
-    steps: 48,
-    imageUrl: ART_IMAGES[7],
-    views: 1980,
-    likes: 580,
-    copiedCount: 365,
-    isLive: true,
-    tags: ["Night", "Galaxy", "Glowing", "Landscape"],
-    author: "Sahara AI Studio",
-    createdAt: "2026-03-08T18:45:00Z"
-  },
-  {
-    id: "p9",
-    title: "Golden Bull Moon Crypto Meme",
-    promptText: "A muscular glowing golden bull wearing a tailored black suit and sunglasses, sitting inside a futuristic rocket ship flying to the moon, surrounded by floating holographic Bitcoin and crypto coins, 3D Pixar render style, vibrant lighting, highly detailed, 8k",
-    negativePrompt: "blurry, low quality, distorted face, ugly, dark",
-    category: "Crypto Memes",
-    model: "Midjourney v6",
-    dimensions: "1:1",
-    sampler: "DPM++ 2M Karras",
-    steps: 40,
-    imageUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuCMFyCW-uq-sM9TkgHORcYjBhxFdGINKPpo95PA7KOQlvaiYOUevIN4-DMQZSbh0Xvc53w9JWXZ6pksX-Y1wQho3dkb0p_ZGt4z-XMZyMw8RJXfoJQ2Pc63yJf8xJzEfOtNUjWt_rXQ--2hdrAv4tPbfet6PKHTI_ER7XUEo0TqZYwD_nWvNMO4PLFpDWKzIdr6IdjI3UawW9aJuB__WbcgaJLvbbL8H80eUDATNEMe8jnMWNwI-LzU",
-    views: 2890,
-    likes: 950,
-    copiedCount: 620,
-    isLive: true,
-    tags: ["Crypto Memes", "Bitcoin", "To The Moon", "3D Render", "Meme"],
-    author: "Sahara AI Studio",
-    createdAt: "2026-03-09T08:00:00Z"
-  }
-];
+// Default seed prompts array (empty so gallery only displays real uploaded photos)
+const DEFAULT_SEED_PROMPTS: Prompt[] = [];
 
 export default function App() {
   // Navigation & Screen Modes
@@ -434,6 +243,7 @@ export default function App() {
   // Persistent helper to manually/automatically refresh prompts from Supabase
   const refreshPrompts = async () => {
     if (!isSupabaseActive()) {
+      setPrompts([]);
       return;
     }
     setIsDbLoading(true);
@@ -444,26 +254,7 @@ export default function App() {
         console.warn("Supabase prompts query failed:", error);
         setDbErrorMsg(error.message || JSON.stringify(error));
       } else {
-        const supabasePrompts = data || [];
-        const supabaseIds = new Set(supabasePrompts.map(p => p.id));
-        const supabaseTitles = new Set(supabasePrompts.map(p => p.title.toLowerCase().trim()));
-
-        const missingSeedPrompts = DEFAULT_SEED_PROMPTS.filter(p => 
-          !supabaseIds.has(p.id) && !supabaseTitles.has(p.title.toLowerCase().trim())
-        );
-
-        // Upload any missing seed prompts to Supabase so ALL users connected to Supabase receive both
-        if (missingSeedPrompts.length > 0) {
-          console.log(`[Supabase Sync] Seeding ${missingSeedPrompts.length} missing prompt(s) to Supabase...`);
-          seedInitialPromptsToSupabase(missingSeedPrompts)
-            .then(ok => {
-              if (ok) console.log("[Supabase Sync] Successfully saved missing seed prompts to Supabase database.");
-            })
-            .catch(e => console.warn("[Supabase Sync] Seeding warning:", e));
-        }
-
-        // Show both Supabase prompts AND local seed prompts together in General
-        setPrompts([...supabasePrompts, ...missingSeedPrompts]);
+        setPrompts(data || []);
       }
     } catch (err: any) {
       console.error("Failed to sync prompts with Supabase:", err);
@@ -1034,16 +825,19 @@ export default function App() {
             <div className="px-1 sm:px-2 max-w-7xl mx-auto">
               {filteredPrompts.length === 0 ? (
                 <div className="text-center py-20 px-4">
-                  <p className="text-white/60 text-sm">No prompts found for "{selectedCategory}".</p>
-                  <button 
-                    onClick={() => {
-                      setSelectedCategory("General");
-                      setSelectedSortMode("For You");
-                    }}
-                    className="mt-4 px-4 py-2 bg-[#e07a30] text-white text-xs font-bold rounded-full cursor-pointer"
-                  >
-                    Reset Filters
-                  </button>
+                  <p className="text-white/80 text-sm font-medium mb-2">No prompts uploaded yet.</p>
+                  <p className="text-white/50 text-xs mb-4">Upload new photos and prompts from the Admin portal.</p>
+                  {selectedCategory !== "General" && (
+                    <button 
+                      onClick={() => {
+                        setSelectedCategory("General");
+                        setSelectedSortMode("For You");
+                      }}
+                      className="px-4 py-2 bg-[#e07a30] text-white text-xs font-bold rounded-full cursor-pointer shadow-md"
+                    >
+                      Reset Filters
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-4 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">
