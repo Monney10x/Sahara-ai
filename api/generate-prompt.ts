@@ -40,7 +40,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         title: { type: Type.STRING, description: "Elegant title of the artwork" },
         promptText: { type: Type.STRING, description: "Highly detailed art prompt in the Sahara AI aesthetic: warm tones, beautiful lighting like golden hour or soft window light, warm textures like terracotta, rammed earth, linen, sienna, sandstone, minimalist and curated composition." },
         negativePrompt: { type: Type.STRING, description: "Detailed negative prompt specifying elements to exclude (e.g. cold tones, modern busy structures, clutter, noise)." },
-        category: { type: Type.STRING, description: "Must be exactly one of: Realistic Portrait, Cinematic, Photography, 3D Character, Anime, Logo Design, Wallpaper" },
+        category: { type: Type.STRING, description: "Must be exactly one of: Realistic Portrait, Crypto Memes, Cinematic, Photography, 3D Character, Anime, Logo Design, Wallpaper" },
         tags: {
           type: Type.ARRAY,
           items: { type: Type.STRING },

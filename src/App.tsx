@@ -240,6 +240,25 @@ const DEFAULT_SEED_PROMPTS: Prompt[] = [
     tags: ["Night", "Galaxy", "Glowing", "Landscape"],
     author: "Sahara AI Studio",
     createdAt: "2026-03-08T18:45:00Z"
+  },
+  {
+    id: "p9",
+    title: "Golden Bull Moon Crypto Meme",
+    promptText: "A muscular glowing golden bull wearing a tailored black suit and sunglasses, sitting inside a futuristic rocket ship flying to the moon, surrounded by floating holographic Bitcoin and crypto coins, 3D Pixar render style, vibrant lighting, highly detailed, 8k",
+    negativePrompt: "blurry, low quality, distorted face, ugly, dark",
+    category: "Crypto Memes",
+    model: "Midjourney v6",
+    dimensions: "1:1",
+    sampler: "DPM++ 2M Karras",
+    steps: 40,
+    imageUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuCMFyCW-uq-sM9TkgHORcYjBhxFdGINKPpo95PA7KOQlvaiYOUevIN4-DMQZSbh0Xvc53w9JWXZ6pksX-Y1wQho3dkb0p_ZGt4z-XMZyMw8RJXfoJQ2Pc63yJf8xJzEfOtNUjWt_rXQ--2hdrAv4tPbfet6PKHTI_ER7XUEo0TqZYwD_nWvNMO4PLFpDWKzIdr6IdjI3UawW9aJuB__WbcgaJLvbbL8H80eUDATNEMe8jnMWNwI-LzU",
+    views: 2890,
+    likes: 950,
+    copiedCount: 620,
+    isLive: true,
+    tags: ["Crypto Memes", "Bitcoin", "To The Moon", "3D Render", "Meme"],
+    author: "Sahara AI Studio",
+    createdAt: "2026-03-09T08:00:00Z"
   }
 ];
 
@@ -815,7 +834,7 @@ export default function App() {
   };
 
   // Filter & Sort Logic for Gallery
-  const categoriesList = ["General", "Photorealistic", "Cyberpunk", "Cinematic", "Abstract", "Anime", "Architecture", "Fantasy", "3D Render"];
+  const categoriesList = ["General", "Crypto Memes", "Photorealistic", "Cyberpunk", "Cinematic", "Abstract", "Anime", "Architecture", "Fantasy", "3D Render"];
   const sortModesList = ["For You", "Trending", "Recent", "Most Liked", "Featured"];
 
   const filteredPrompts = useMemo(() => {
@@ -1626,6 +1645,7 @@ export default function App() {
                     className="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#e07a30]"
                   >
                     <option value="General">General</option>
+                    <option value="Crypto Memes">Crypto Memes</option>
                     <option value="Realistic Portrait">Realistic Portrait</option>
                     <option value="Cinematic">Cinematic</option>
                     <option value="Photography">Photography</option>
