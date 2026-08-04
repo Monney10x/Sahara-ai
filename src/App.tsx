@@ -1550,7 +1550,7 @@ export default function App() {
                 <Plus className="w-6 h-6 text-[#e07a30]" />
                 Sahara Admin Portal
               </h1>
-              <p className="text-xs text-white/60 mt-0.5">Logged in as {adminUserEmail}</p>
+              <p className="text-xs text-white/60 mt-0.5">Logged in as {adminUserEmail?.split("@")[0]}</p>
             </div>
             <div className="flex gap-2">
               <button 
