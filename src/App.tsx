@@ -1500,7 +1500,7 @@ export default function App() {
                   type="text"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="cryptoyas412@gmail.com"
+                  placeholder="admin@example.com"
                   className="w-full bg-black/40 border border-white/20 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#e07a30]"
                   required
                 />
