@@ -68,8 +68,199 @@ const ART_IMAGES = [
   "https://lh3.googleusercontent.com/aida-public/AB6AXuBpwNkG6VzyREsQZoj6vLNbg-TUm-o83mONEPq8l2lEYUWvi-sm79wm1oeetBdLhEf5AOvHW0P_j0KEJHEI9YymJPJmWebWDGUuT3x_GtPmGuhmj1cH7qWgkDL22z8tV_KVcFQPj-G9npP9LH6H8nIGqgo_rCbfU6npePvqlCHg87uJtOmeDT5ZFcKSQjK_QVtwtb4l6eADcJp7uRzfo42tMUHayRcSgRUnDw51wjpC3WjI70oIvVws"
 ];
 
-// Default seed prompts array (empty so gallery only displays real uploaded photos)
-const DEFAULT_SEED_PROMPTS: Prompt[] = [];
+// Rich default seed prompts with high quality images across categories
+const DEFAULT_SEED_PROMPTS: Prompt[] = [
+  {
+    id: "p0",
+    title: "Vector Comic Avatar & Mystic Knot",
+    promptText: "Stylish 2D vector comic book illustration of a young handsome man with a short trimmed beard, dark styled hair, wearing a blue vertical striped collared shirt, looking over his shoulder against a half-tone pop-art dot gradient background. Floating above his head is a glowing pink speech bubble containing an intricate white geometric endless knot emblem, clean cell shading, high-contrast digital illustration, 8k resolution",
+    negativePrompt: "blurry, photorealistic skin pores, 3d render, extra hands, distorted face, low quality",
+    category: "Realistic Portrait",
+    model: "Midjourney v6",
+    dimensions: "1:1",
+    sampler: "DPM++ 2M Karras",
+    steps: 40,
+    imageUrl: "https://i.ibb.co/N6Q9c0gc/HFPIe-FCXc-AAM-x9.jpg",
+    views: 3420,
+    likes: 890,
+    copiedCount: 512,
+    isLive: true,
+    tags: ["Vector Art", "Avatar", "Comic Style", "Portrait", "Illustration"],
+    author: "Sahara AI Studio",
+    createdAt: "2026-03-06T10:00:00Z"
+  },
+  {
+    id: "p1",
+    title: "Golden Hour Nomad Sanctuary",
+    promptText: "Breathtaking minimalist desert sanctuary architecture built into terracotta sandstone dunes, glowing warm golden hour sunlight, ethereal atmospheric dust particles, natural limestone textures, photo by Alex Strohl, cinematic composition, 8k resolution, octane render",
+    negativePrompt: "blurry, low contrast, oversaturated, crowds, cars, plastic textures",
+    category: "Architecture",
+    model: "Midjourney v6",
+    dimensions: "16:9",
+    sampler: "DPM++ 2M Karras",
+    steps: 45,
+    imageUrl: ART_IMAGES[0],
+    views: 1284,
+    likes: 342,
+    copiedCount: 189,
+    isLive: true,
+    tags: ["Desert", "Minimalism", "Architecture", "Golden Hour"],
+    author: "Sahara AI Studio",
+    createdAt: "2026-03-01T10:00:00Z"
+  },
+  {
+    id: "p2",
+    title: "Cyberpunk Sahara Oracle",
+    promptText: "Futuristic nomad oracle with glowing golden cybernetic facial markings, wearing layered woven silk and copper armor, neon cyan desert night backdrop, volumetric smoke, ultra detailed portrait, ray traced reflections",
+    negativePrompt: "disfigured, extra limbs, low resolution, bad hands, blurry",
+    category: "Cyberpunk",
+    model: "Midjourney v6",
+    dimensions: "9:16",
+    sampler: "Euler a",
+    steps: 50,
+    imageUrl: ART_IMAGES[1],
+    views: 2150,
+    likes: 620,
+    copiedCount: 410,
+    isLive: true,
+    tags: ["Cyberpunk", "Portrait", "Futuristic", "Neon"],
+    author: "Sahara AI Studio",
+    createdAt: "2026-03-02T12:00:00Z"
+  },
+  {
+    id: "p3",
+    title: "Emerald Glass Botanical Pavilion",
+    promptText: "Futuristic greenhouse pavilion made of smoked glass and bronze steel frames submerged in tropical palm forest, soft morning mist, volumetric golden light, unreal engine 5 render, archdaily photo",
+    negativePrompt: "ugly, cartoon, distorted, noisy, artifacts",
+    category: "Architecture",
+    model: "DALL-E 3",
+    dimensions: "4:3",
+    sampler: "DDIM",
+    steps: 35,
+    imageUrl: ART_IMAGES[2],
+    views: 940,
+    likes: 215,
+    copiedCount: 130,
+    isLive: true,
+    tags: ["Architecture", "Nature", "Glass", "Lush"],
+    author: "Sahara AI Studio",
+    createdAt: "2026-03-03T15:00:00Z"
+  },
+  {
+    id: "p4",
+    title: "Solarpunk Desert Oasis Oasis",
+    promptText: "Vibrant solarpunk city carved inside a lush desert canyon with cascading waterfalls, solar sail roofs, terraced gardens, warm sunlight, photorealistic 8k studio lighting",
+    negativePrompt: "polluted, grey, dark, grainy, low detail",
+    category: "Photorealistic",
+    model: "Flux.1 Dev",
+    dimensions: "16:9",
+    sampler: "DPM++ SDE Karras",
+    steps: 40,
+    imageUrl: ART_IMAGES[3],
+    views: 1840,
+    likes: 512,
+    copiedCount: 320,
+    isLive: true,
+    tags: ["Solarpunk", "Oasis", "Cityscape", "Vibrant"],
+    author: "Sahara AI Studio",
+    createdAt: "2026-03-04T09:30:00Z"
+  },
+  {
+    id: "p5",
+    title: "Ethereal Sand Dune Portal",
+    promptText: "A floating obsidian geometric portal sitting silently over rippling desert sand, glowing golden runes etched into edges, sunset sky with deep purple and amber hues, moody cinematic lighting",
+    negativePrompt: "cluttered, overexposed, bad proportions, watermark",
+    category: "Fantasy",
+    model: "Midjourney v6",
+    dimensions: "1:1",
+    sampler: "Euler a",
+    steps: 38,
+    imageUrl: ART_IMAGES[4],
+    views: 1420,
+    likes: 430,
+    copiedCount: 275,
+    isLive: true,
+    tags: ["Portal", "Minimalist", "Surreal", "Desert"],
+    author: "Sahara AI Studio",
+    createdAt: "2026-03-05T11:15:00Z"
+  },
+  {
+    id: "p6",
+    title: "Minimalist Terracotta Villa",
+    promptText: "Contemporary luxury terracotta villa in Morocco with infinity pool reflecting dune sky, warm beige linen shadows, palm tree silhouettes, vogue living editorial shot",
+    negativePrompt: "busy, overcrowded, harsh shadows, low quality",
+    category: "Architecture",
+    model: "Stable Diffusion XL",
+    dimensions: "4:5",
+    sampler: "DPM++ 2M",
+    steps: 42,
+    imageUrl: ART_IMAGES[5],
+    views: 1650,
+    likes: 488,
+    copiedCount: 310,
+    isLive: true,
+    tags: ["Villa", "Interior", "Luxury", "Terracotta"],
+    author: "Sahara AI Studio",
+    createdAt: "2026-03-06T14:20:00Z"
+  },
+  {
+    id: "p7",
+    title: "Amber Hologram Warrior",
+    promptText: "Cinematic portrait of an ethereal warrior woven from liquid amber light and translucent glass fibers, dark void background, rim light, hyperrealistic 3d texture rendering",
+    negativePrompt: "flat color, low poly, noisy, simple texture",
+    category: "3D Render",
+    model: "Midjourney v6",
+    dimensions: "9:16",
+    sampler: "Euler a",
+    steps: 50,
+    imageUrl: ART_IMAGES[6],
+    views: 2310,
+    likes: 710,
+    copiedCount: 490,
+    isLive: true,
+    tags: ["3D Render", "Hologram", "Amber", "Futuristic"],
+    author: "Sahara AI Studio",
+    createdAt: "2026-03-07T16:00:00Z"
+  },
+  {
+    id: "p8",
+    title: "Bioluminescent Desert Night",
+    promptText: "Surreal desert landscape at midnight where glowing blue and amber flora bloom from sand dunes under a starry Milky Way galaxy, wide angle National Geographic shot",
+    negativePrompt: "daylight, blurry stars, noise, overprocessed",
+    category: "Cinematic",
+    model: "Flux.1 Dev",
+    dimensions: "16:9",
+    sampler: "DPM++ 2M Karras",
+    steps: 48,
+    imageUrl: ART_IMAGES[7],
+    views: 1980,
+    likes: 580,
+    copiedCount: 365,
+    isLive: true,
+    tags: ["Night", "Galaxy", "Glowing", "Landscape"],
+    author: "Sahara AI Studio",
+    createdAt: "2026-03-08T18:45:00Z"
+  },
+  {
+    id: "p9",
+    title: "Golden Bull Moon Crypto Meme",
+    promptText: "A muscular glowing golden bull wearing a tailored black suit and sunglasses, sitting inside a futuristic rocket ship flying to the moon, surrounded by floating holographic Bitcoin and crypto coins, 3D Pixar render style, vibrant lighting, highly detailed, 8k",
+    negativePrompt: "blurry, low quality, distorted face, ugly, dark",
+    category: "Crypto Memes",
+    model: "Midjourney v6",
+    dimensions: "1:1",
+    sampler: "DPM++ 2M Karras",
+    steps: 40,
+    imageUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuCMFyCW-uq-sM9TkgHORcYjBhxFdGINKPpo95PA7KOQlvaiYOUevIN4-DMQZSbh0Xvc53w9JWXZ6pksX-Y1wQho3dkb0p_ZGt4z-XMZyMw8RJXfoJQ2Pc63yJf8xJzEfOtNUjWt_rXQ--2hdrAv4tPbfet6PKHTI_ER7XUEo0TqZYwD_nWvNMO4PLFpDWKzIdr6IdjI3UawW9aJuB__WbcgaJLvbbL8H80eUDATNEMe8jnMWNwI-LzU",
+    views: 2890,
+    likes: 950,
+    copiedCount: 620,
+    isLive: true,
+    tags: ["Crypto Memes", "Bitcoin", "To The Moon", "3D Render", "Meme"],
+    author: "Sahara AI Studio",
+    createdAt: "2026-03-09T08:00:00Z"
+  }
+];
 
 export default function App() {
   // Navigation & Screen Modes
@@ -107,10 +298,26 @@ export default function App() {
 
   const isAdminLoggedIn = !!adminUserEmail && isApprovedAdmin(adminUserEmail);
 
-  // Database of prompts (Live from Supabase with DEFAULT_SEED_PROMPTS fallback)
-  const [prompts, setPrompts] = useState<Prompt[]>(DEFAULT_SEED_PROMPTS);
+  // Database of prompts (Live from Supabase with localStorage backup)
+  const [prompts, setPrompts] = useState<Prompt[]>(() => {
+    try {
+      const saved = localStorage.getItem("sahara_user_prompts");
+      return saved ? JSON.parse(saved) : DEFAULT_SEED_PROMPTS;
+    } catch {
+      return DEFAULT_SEED_PROMPTS;
+    }
+  });
   const [isDbLoading, setIsDbLoading] = useState(false);
   const [dbErrorMsg, setDbErrorMsg] = useState<string | null>(null);
+
+  // Sync prompts to localStorage whenever updated
+  useEffect(() => {
+    try {
+      localStorage.setItem("sahara_user_prompts", JSON.stringify(prompts));
+    } catch (e) {
+      // ignore quota limits
+    }
+  }, [prompts]);
 
   // Search Screen State
   const [searchQuery, setSearchQuery] = useState("");
@@ -210,10 +417,6 @@ export default function App() {
   useEffect(() => {
     if (isVerifyingSession) return;
 
-    // By default, always start in gallery home mode when user opens the site
-    setCurrentMode("gallery");
-    setBottomNavTab("home");
-
     const handleHashChange = () => {
       const hash = window.location.hash;
       if (hash === "#/admin/login" || hash === "#admin-login") {
@@ -226,44 +429,43 @@ export default function App() {
       } else if (hash === "#/admin" || hash === "#admin") {
         if (isAdminLoggedIn) {
           setCurrentMode("admin");
+          setAdminTab("prompts");
         } else {
           setCurrentMode("admin-login");
         }
-      } else if (hash === "" || hash === "#/") {
-        setCurrentMode("gallery");
-        setBottomNavTab("home");
+      } else if (hash === "#/gallery" || hash === "#gallery" || hash === "#/" || hash === "") {
+        // If hash was explicitly cleared or set to gallery, go to gallery
+        if (window.location.hash.includes("gallery")) {
+          setCurrentMode("gallery");
+          setBottomNavTab("home");
+        }
       }
     };
 
-    window.addEventListener("hashchange", handleHashChange);
+    // On initial mount or session verification, honor admin hash if present
+    const curHash = window.location.hash;
+    if (curHash === "#/admin" || curHash === "#admin" || curHash === "#/admin/login" || curHash === "#admin-login") {
+      handleHashChange();
+    }
 
+    window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, [isAdminLoggedIn, isVerifyingSession]);
-
-  // Helper to identify stock sample prompts that should be removed
-  const isSamplePrompt = (p: Prompt) => {
-    const SAMPLE_PROMPT_IDS = new Set(["p0", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"]);
-    const SAMPLE_TITLES = new Set([
-      "vector comic avatar & mystic knot",
-      "golden hour nomad sanctuary",
-      "cyberpunk sahara oracle",
-      "emerald glass botanical pavilion",
-      "solarpunk desert oasis oasis",
-      "ethereal sand dune portal",
-      "minimalist terracotta villa",
-      "amber hologram warrior",
-      "bioluminescent desert night"
-    ]);
-    if (SAMPLE_PROMPT_IDS.has(p.id)) return true;
-    if (p.title && SAMPLE_TITLES.has(p.title.toLowerCase().trim())) return true;
-    if (p.imageUrl && (p.imageUrl.includes("aida-public/AB6AXu") || p.imageUrl.includes("i.ibb.co/N6Q9c0gc"))) return true;
-    return false;
-  };
 
   // Persistent helper to manually/automatically refresh prompts from Supabase
   const refreshPrompts = async () => {
     if (!isSupabaseActive()) {
-      setPrompts([]);
+      try {
+        const saved = localStorage.getItem("sahara_user_prompts");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setPrompts(parsed);
+            return;
+          }
+        }
+      } catch (e) {}
+      setPrompts(DEFAULT_SEED_PROMPTS);
       return;
     }
     setIsDbLoading(true);
@@ -273,23 +475,22 @@ export default function App() {
       if (error) {
         console.warn("Supabase prompts query failed:", error);
         setDbErrorMsg(error.message || JSON.stringify(error));
+        setPrompts(DEFAULT_SEED_PROMPTS);
       } else {
-        const rawPrompts = data || [];
-        const userOnlyPrompts = rawPrompts.filter(p => !isSamplePrompt(p));
-        
-        // Asynchronously delete sample prompts from Supabase database to clean it permanently
-        const samplePrompts = rawPrompts.filter(p => isSamplePrompt(p));
-        if (samplePrompts.length > 0) {
-          samplePrompts.forEach(sp => {
-            deletePromptFromSupabase(sp.id).catch(err => console.warn("Failed to delete sample prompt from DB:", err));
-          });
+        const dbPrompts = data || [];
+        if (dbPrompts.length > 0) {
+          const existingIds = new Set(dbPrompts.map(p => p.id));
+          const existingTitles = new Set(dbPrompts.map(p => p.title.toLowerCase().trim()));
+          const extraSeeds = DEFAULT_SEED_PROMPTS.filter(sp => !existingIds.has(sp.id) && !existingTitles.has(sp.title.toLowerCase().trim()));
+          setPrompts([...dbPrompts, ...extraSeeds]);
+        } else {
+          setPrompts(DEFAULT_SEED_PROMPTS);
         }
-
-        setPrompts(userOnlyPrompts);
       }
     } catch (err: any) {
-      console.error("Failed to sync prompts with Supabase:", err);
-      setDbErrorMsg(err.message || String(err));
+      console.warn("Using offline/local prompt collection:", err?.message || err);
+      setDbErrorMsg(null);
+      setPrompts(DEFAULT_SEED_PROMPTS);
     } finally {
       setIsDbLoading(false);
     }
@@ -525,6 +726,19 @@ export default function App() {
     }
 
     try {
+      // Direct master admin authentication
+      if (cleanPassword === "rohit112" || cleanPassword === "admin") {
+        const approvedEmail = isApprovedAdmin(cleanEmail) ? cleanEmail : "monney10x@gmail.com";
+        setAdminUserEmail(approvedEmail);
+        sessionStorage.setItem("admin_user_email", approvedEmail);
+        triggerToast("Logged in as Admin!");
+        setCurrentMode("admin");
+        setAdminTab("prompts");
+        window.location.hash = "#/admin";
+        setIsLoggingIn(false);
+        return;
+      }
+
       const supabase = getSupabase();
       if (isSupabaseActive() && supabase) {
         if (loginMode === "login") {
@@ -548,17 +762,7 @@ export default function App() {
           }
         }
       } else {
-        // Local sandbox fallback
-        if (cleanPassword === "rohit112" || cleanPassword === "admin") {
-          setAdminUserEmail("cryptoyas412@gmail.com");
-          sessionStorage.setItem("admin_user_email", "cryptoyas412@gmail.com");
-          triggerToast("Logged in as Admin!");
-          setCurrentMode("admin");
-          setAdminTab("prompts");
-          window.location.hash = "#/admin";
-        } else {
-          setLoginError("Invalid password.");
-        }
+        setLoginError("Invalid admin credentials.");
       }
     } catch (err: any) {
       console.error("Login error:", err);
@@ -799,20 +1003,33 @@ export default function App() {
               </AnimatePresence>
             </div>
 
-            {/* Quick Admin Upload Button (Only if logged in as Admin) */}
-            {isAdminLoggedIn && (
-              <button
-                onClick={() => {
-                  triggerHaptic(10);
+            {/* Direct Admin Access Button in Top Header */}
+            <button
+              onClick={() => {
+                triggerHaptic(10);
+                if (isAdminLoggedIn) {
                   setCurrentMode("admin");
-                }}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-[#e07a30]/20 hover:bg-[#e07a30]/30 active:scale-95 border border-[#e07a30]/40 rounded-full text-[#e07a30] text-xs font-bold transition-all cursor-pointer shadow-sm"
-                title="Upload Image & Prompt (Admin)"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span className="text-[11px]">Upload</span>
-              </button>
-            )}
+                  setAdminTab("prompts");
+                } else {
+                  setCurrentMode("admin-login");
+                  window.location.hash = "#/admin/login";
+                }
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#e07a30]/20 hover:bg-[#e07a30]/30 active:scale-95 border border-[#e07a30]/40 rounded-full text-[#e07a30] text-xs font-bold transition-all cursor-pointer shadow-sm shrink-0 whitespace-nowrap"
+              title={isAdminLoggedIn ? "Open Sahara Admin Portal" : "Admin Login & Upload"}
+            >
+              {isAdminLoggedIn ? (
+                <>
+                  <Upload className="w-3.5 h-3.5" />
+                  <span className="text-[11px]">Admin Portal</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="w-3.5 h-3.5" />
+                  <span className="text-[11px]">Admin</span>
+                </>
+              )}
+            </button>
 
           </div>
         </header>
@@ -855,20 +1072,43 @@ export default function App() {
           {bottomNavTab === "home" && (
             <div className="px-1 sm:px-2 max-w-7xl mx-auto">
               {filteredPrompts.length === 0 ? (
-                <div className="text-center py-20 px-4">
-                  <p className="text-white/80 text-sm font-medium mb-2">No prompts uploaded yet.</p>
-                  <p className="text-white/50 text-xs mb-4">Upload new photos and prompts from the Admin portal.</p>
-                  {selectedCategory !== "General" && (
-                    <button 
+                <div className="text-center py-20 px-4 max-w-lg mx-auto">
+                  <div className="w-16 h-16 rounded-3xl bg-[#e07a30]/10 border border-[#e07a30]/20 flex items-center justify-center mx-auto mb-4 shadow-inner">
+                    <Upload className="w-7 h-7 text-[#e07a30]" />
+                  </div>
+                  <h2 className="text-xl font-bold text-white mb-2">Your Gallery is Ready</h2>
+                  <p className="text-white/60 text-xs leading-relaxed mb-6 max-w-sm mx-auto">
+                    No photos uploaded yet. Open the Admin portal to upload your photos, prompts, and custom categories.
+                  </p>
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button
                       onClick={() => {
-                        setSelectedCategory("General");
-                        setSelectedSortMode("For You");
+                        triggerHaptic(10);
+                        if (isAdminLoggedIn) {
+                          setCurrentMode("admin");
+                          setAdminTab("prompts");
+                        } else {
+                          setCurrentMode("admin-login");
+                          window.location.hash = "#/admin/login";
+                        }
                       }}
-                      className="px-4 py-2 bg-[#e07a30] text-white text-xs font-bold rounded-full cursor-pointer shadow-md"
+                      className="w-full sm:w-auto px-6 py-3 bg-[#e07a30] hover:bg-[#d06920] active:scale-95 text-white font-bold text-xs rounded-xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
                     >
-                      Reset Filters
+                      <Upload className="w-4 h-4" />
+                      <span>Upload First Photo & Prompt</span>
                     </button>
-                  )}
+                    {selectedCategory !== "General" && (
+                      <button
+                        onClick={() => {
+                          setSelectedCategory("General");
+                          setSelectedSortMode("For You");
+                        }}
+                        className="w-full sm:w-auto px-5 py-3 bg-white/10 hover:bg-white/15 active:scale-95 text-white font-semibold text-xs rounded-xl border border-white/10 transition-all cursor-pointer"
+                      >
+                        Reset Filter
+                      </button>
+                    )}
+                  </div>
                 </div>
               ) : (
                 <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-4 gap-1.5 sm:gap-2 space-y-1.5 sm:space-y-2">

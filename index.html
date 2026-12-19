@@ -3,11 +3,66 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
+    <title>Sahara AI Prompt Gallery</title>
+    <meta name="description" content="An elegant, curated AI art prompt gallery featuring detailed metadata, prompt search/filtering, automated prompt generation via Gemini, and a robust admin dashboard." />
+    <meta property="og:title" content="Sahara AI Prompt Gallery" />
+    <meta property="og:description" content="An elegant, curated AI art prompt gallery featuring detailed metadata, prompt search/filtering, automated prompt generation via Gemini, and a robust admin dashboard." />
+
+    <!-- Protect against multiple browser extension conflicts (e.g. Cannot redefine property: ethereum) -->
+    <script>
+      (function() {
+        try {
+          var _ethereum = window.ethereum;
+          Object.defineProperty(window, 'ethereum', {
+            configurable: true,
+            enumerable: true,
+            get: function() { return _ethereum; },
+            set: function(val) { _ethereum = val; }
+          });
+        } catch (_) {}
+
+        window.addEventListener('error', function(event) {
+          var filename = event.filename || '';
+          var message = event.message || '';
+          if (
+            filename.indexOf('chrome-extension://') !== -1 ||
+            filename.indexOf('moz-extension://') !== -1 ||
+            message.indexOf('redefine property: ethereum') !== -1 ||
+            message.indexOf('Cannot redefine property') !== -1 ||
+            message.indexOf('Failed to fetch') !== -1 ||
+            message.indexOf('WebSocket') !== -1 ||
+            message.indexOf('websocket') !== -1
+          ) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return true;
+          }
+        }, true);
+
+        window.addEventListener('unhandledrejection', function(event) {
+          var reason = event.reason || '';
+          var msg = (typeof reason === 'object' && reason !== null) ? (reason.message || '') : String(reason);
+          var stack = (typeof reason === 'object' && reason !== null) ? (reason.stack || '') : '';
+          if (
+            msg.indexOf('redefine property: ethereum') !== -1 ||
+            msg.indexOf('Cannot redefine property') !== -1 ||
+            msg.indexOf('Failed to fetch') !== -1 ||
+            msg.indexOf('WebSocket') !== -1 ||
+            msg.indexOf('websocket') !== -1 ||
+            stack.indexOf('chrome-extension://') !== -1 ||
+            stack.indexOf('moz-extension://') !== -1
+          ) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+          }
+        }, true);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+
 

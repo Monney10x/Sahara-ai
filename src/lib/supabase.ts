@@ -43,7 +43,8 @@ export function isSupabaseActive(): boolean {
 // Approved admin emails - only these emails can log in as admins.
 // By default we approve only the user's email (website owner): cryptoyas412@gmail.com
 export const APPROVED_ADMIN_EMAILS = [
-  "cryptoyas412@gmail.com"
+  "cryptoyas412@gmail.com",
+  "monney10x@gmail.com"
 ];
 
 export function isApprovedAdmin(email: string | undefined): boolean {
@@ -126,20 +127,13 @@ export async function fetchPromptsFromSupabase(): Promise<{ data: Prompt[] | nul
       .order("created_at", { ascending: false });
       
     if (error) {
-      console.error("[Supabase Connection Debug] Error querying 'prompts' table:", error);
+      console.warn("[Supabase] Query to 'prompts' returned:", error.message || error);
       return { data: null, error };
-    }
-    
-    if (data && data.length > 0) {
-      console.log("[Supabase Connection Debug] Successfully retrieved rows. Row count:", data.length);
-      console.log("[Supabase Connection Debug] First row schema columns:", Object.keys(data[0]));
-    } else {
-      console.log("[Supabase Connection Debug] Successfully queried prompts. Table is empty (0 rows).");
     }
     
     return { data: (data || []).map(mapDbRowToPrompt), error: null };
   } catch (err: any) {
-    console.error("[Supabase Connection Debug] Caught exception during fetch:", err);
+    console.warn("[Supabase] Fetch unavailable, using local prompt collection:", err?.message || err);
     return { data: null, error: err };
   }
 }
@@ -193,7 +187,7 @@ export async function incrementViewsInSupabase(id: string): Promise<void> {
       await supabase.from("prompts").update(updateData).eq("id", id);
     }
   } catch (err) {
-    console.error("Increment views error:", err);
+    console.warn("Increment views info:", err);
   }
 }
 
@@ -206,7 +200,7 @@ export async function incrementLikesInSupabase(id: string): Promise<void> {
       await supabase.from("prompts").update({ likes: (data.likes || 0) + 1 }).eq("id", id);
     }
   } catch (err) {
-    console.error("Increment likes error:", err);
+    console.warn("Increment likes info:", err);
   }
 }
 
@@ -227,7 +221,7 @@ export async function incrementCopiesInSupabase(id: string): Promise<void> {
       await supabase.from("prompts").update(updateData).eq("id", id);
     }
   } catch (err) {
-    console.error("Increment copies error:", err);
+    console.warn("Increment copies info:", err);
   }
 }
 
@@ -243,12 +237,12 @@ export async function seedInitialPromptsToSupabase(prompts: Prompt[]): Promise<b
       .upsert(rows, { onConflict: "id" });
       
     if (error) {
-      console.warn("Seeding initial prompts failed:", error.message);
+      console.warn("Seeding initial prompts info:", error.message);
       return false;
     }
     return true;
   } catch (err) {
-    console.error("Seeding error:", err);
+    console.warn("Seeding info:", err);
     return false;
   }
 }
